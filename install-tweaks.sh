@@ -39,9 +39,10 @@ fi
 # Check if laptop, install tlp and powertop. TLP 1.8 reads drop-in files
 # from /etc/tlp.d/ (/etc/default/tlp is no longer used). The battery starts
 # charging below 75% and stops at 80%, which reduces battery wear on a
-# laptop that is mostly plugged in.
+# laptop that is mostly plugged in. Suggested packages are skipped: with
+# them apt pulls in ~90 more (postfix, redis-server, Ruby, a DKMS module).
 if [ -d "/proc/acpi/button/lid" ]; then
-    sudo apt install --install-suggests -y tlp powertop
+    sudo apt install -y tlp powertop
     sudo install -d -m 0755 /etc/tlp.d
     printf '%s\n' "# Managed by xubuntu-desktop-setup install-tweaks.sh" \
         "CPU_BOOST_ON_BAT=0" \
@@ -49,6 +50,9 @@ if [ -d "/proc/acpi/button/lid" ]; then
         "STOP_CHARGE_THRESH_BAT0=80" \
         | sudo tee /etc/tlp.d/50-xubuntu-desktop-setup.conf >/dev/null
     sudo systemctl restart tlp
+    # Restarting the service does not apply charge thresholds right away;
+    # setcharge writes them to the battery now (TLP also sets them at boot).
+    sudo tlp setcharge
 fi
 
 # Earlier versions of this script edited util-linux's own fstrim unit

@@ -59,9 +59,7 @@ for arg in "$@"; do
 done
 
 require_not_root
-require_cmd sudo lsb_release curl wget
-
-codename="$(detect_codename)"
+require_cmd sudo curl wget
 
 add_apt_source() {
     # add_apt_source <list-name> <deb-line...>

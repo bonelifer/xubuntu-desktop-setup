@@ -20,7 +20,7 @@ One-line description of every script in the repo. Descriptions are pulled from e
 | `install-angryipscanner.sh` | Downloads and installs the latest Angry IP Scanner `.deb` release |
 | `install-apart-gtk.sh` | Downloads and installs the apart-gtk package from a GitHub release |
 | `install-applauncher.sh` | Installs AppImageLauncher (and `ail-cli`) from the latest GitHub release `.deb` |
-| `install-apt-select-mirror.sh` | Automates selecting and updating the fastest apt mirror |
+| `install-apt-select-mirror.sh` | Speed-tests Launchpad's up-to-date mirrors for a country (default US) and sets the fastest as the main archive in `ubuntu.sources`; `-n/--dry-run`, `-c/--country` |
 | `install-atuin.sh` | Installs Atuin (shell history sync/search) via its official installer |
 | `install-chatgpt.sh` | Installs the ChatGPT desktop app from OpenAI's official `.deb` |
 | `install-claude-code.sh` | Installs the Claude Code CLI via Anthropic's official installer |

@@ -24,7 +24,16 @@ if [ ! -f "$LICENSE_FILE" ]; then
   exit 1
 fi
 
-# Install filebot
+# FileBot is not in Ubuntu: add its official apt repo. The .sources file
+# (DEB822, signing key embedded) is the one FileBot's own deb installer uses.
+FILEBOT_SOURCES_URL="https://raw.githubusercontent.com/filebot/plugins/master/apt/filebot.sources"
+sudo curl -fsSL --max-time 30 -o /etc/apt/sources.list.d/filebot.sources "$FILEBOT_SOURCES_URL"
+sudo chmod 0644 /etc/apt/sources.list.d/filebot.sources
+sudo apt-get update
+
+# Install filebot. Its dependencies are installed explicitly, as FileBot's
+# installer does, so apt-get autoremove does not remove them later.
+sudo apt-get install -y --install-recommends default-jre openjfx zenity mediainfo libchromaprint-tools 7zip unrar
 sudo apt install -y --install-suggests --install-recommends filebot
 
 # Activate FileBot license

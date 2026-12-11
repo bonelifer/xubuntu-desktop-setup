@@ -8,8 +8,10 @@
 set -euo pipefail
 
 # BEGIN QEMU and libvirt installation section
-# Install QEMU virtualization suite, including the KVM hypervisor, libvirt daemon, libvirt clients, bridge-utils, virtinst, virt-manager, gnome-boxes, vmstat, virsh, virt-top, qemu-img, virt-clone, and virt-net.
-sudo apt install -y qemu qemu-kvm libvirt-daemon-system libvirt-clients bridge-utils virtinst virt-manager gnome-boxes vmstat virsh virt-top qemu-img virt-clone virt-net
+# Install the QEMU/KVM hypervisor, libvirt daemon and clients (virsh),
+# bridge-utils, virt-install (virt-install, virt-clone), virt-manager,
+# GNOME Boxes, virt-top, and qemu-utils (qemu-img).
+sudo apt install -y qemu-system-x86 qemu-utils libvirt-daemon-system libvirt-clients bridge-utils virt-install virt-manager gnome-boxes virt-top
 
 # Start the libvirt daemon
 sudo systemctl start libvirtd
@@ -43,8 +45,9 @@ for vm in $(sudo virsh list --all | awk 'NR > 2 {print $2}'); do
 done
 # END virtual network bridge configuration
 
-# Install VirtualBox and its components
-sudo apt install -y virtualbox virtualbox-ext-pack virtualbox-guest-additions virtualbox-manager virtualbox-dkms virtualbox-headless
+# Install VirtualBox (includes VBoxHeadless), its Qt manager, kernel
+# modules, extension pack, and the guest additions ISO
+sudo apt install -y virtualbox virtualbox-qt virtualbox-dkms virtualbox-ext-pack virtualbox-guest-additions-iso
 
 # Passwordless sudo for vboxmanage is opt-in -- see install-vboxmanage-nopasswd.sh
 # (packages.conf OPTIONAL_MODULES: --with-vboxmanage-nopasswd), not granted here.

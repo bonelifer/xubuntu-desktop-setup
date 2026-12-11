@@ -47,8 +47,7 @@ APT_ARRAYS = ("APT_PACKAGES", "PPA_PACKAGES", "PHP_PACKAGES")
 
 # Packages installed from outside packages.conf by install-main.sh itself.
 MAIN_EXTRA_PACKAGES = (
-    "webp-pixbuf-loader", "libdvd-pkg", "libdvdread7",
-    "ttf-mscorefonts-installer",
+    "libdvd-pkg", "libdvdread8t64", "ttf-mscorefonts-installer",
 )
 
 # Third-party (non-PPA) apt repos used by the scripts, other than the base
@@ -76,9 +75,8 @@ THIRD_PARTY_REPOS = (
      "{series}", ("stable",)),
     ("install-winehq.sh: winehq", "https://dl.winehq.org/wine-builds/ubuntu",
      "{series}", ("main",)),
-    ("install-yppa-manager.sh: y-ppa-manager",
-     "https://ppa.ubuntubudgie.net/webupd8/y-ppa-manager/ubuntu", "{series}",
-     ("main",)),
+    ("install-and-activate-filebot-license.sh: filebot",
+     "https://get.filebot.net/deb", "universal", ("main",)),
     ("install-zulu-jdk.sh: azul zulu", "https://repos.azul.com/zulu/deb",
      "stable", ("main",)),
     ("install-webmin.sh: webmin",

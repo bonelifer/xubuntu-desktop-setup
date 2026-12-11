@@ -1,9 +1,14 @@
 #!/usr/bin/bash
 #
 # Script: install-tweaks.sh
-# Description: Installs system tweaks for a ThinkPad laptop -- disables
-# GNOME screensaver lock, adjusts TLP settings, modifies the fstrim timer,
-# and configures touchpad behavior.
+# Description: Installs system tweaks for a ThinkPad laptop running
+# Xubuntu 26.04 -- sets nano as the default editor, disables the
+# xfce4-screensaver lock, removes Apport, installs and configures TLP,
+# runs fstrim hourly, and disables touchpads while an external mouse is
+# connected.
+#
+# Swap is not changed here: use utilities/swap-partition.sh, run by hand
+# with the partition named explicitly.
 #
 
 set -uo pipefail
@@ -13,64 +18,68 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib/common.sh"
 require_ubuntu_2604
 
-# Set Nano as the default editor for crontab
-sudo update-alternatives --set editor /usr/bin/nano
+# Set Nano as the default editor for crontab. update-alternatives needs the
+# path nano registered, which is /bin/nano on Ubuntu.
+sudo update-alternatives --set editor /bin/nano
 
-# Disable GNOME screensaver lock
-gsettings set org.gnome.desktop.screensaver lock-enabled false
-
-# Remove false-positive internal errors
-sudo sed -i 's/enabled=1/enabled=0/g' /etc/default/apport
-
-# Disable and purge Apport
-sudo systemctl disable apport.service
-sudo apt purge -y apport
-
-## Turn off swap file
-# https://www.cyberciti.biz/faq/linux-check-swap-usage-command/
-# https://docs.rackspace.com/support/how-to/create-remove-swap-file-in-ubuntu/
-sudo swapoff -a
-sudo rm -f /swapfile
-## Turn swap partition on via Gnome Disk Utility Manually
-sudo sysctl vm.swappiness=100
-
-# Check if the swap partition exists. /dev/sda2 is a block device, not a
-# regular file, so this must test with -b (the original -f test was always
-# false and silently skipped this block).
-if [ -b "/dev/sda2" ]; then
-  # Enable the swap partition.
-  sudo mkswap /dev/sda2
-
-  # Add the swap partition to the fstab file, unless it's already there
-  # (re-running this script would otherwise add a duplicate mount entry
-  # every time). Run backup-fstab.sh yourself beforehand if you want a
-  # safety copy of fstab before this edit.
-  if ! grep -q "^/dev/sda2 " /etc/fstab; then
-    echo "/dev/sda2 none swap sw 0 0" | sudo tee -a /etc/fstab >/dev/null
-  fi
+# Disable the screen lock. Xubuntu uses xfce4-screensaver, not GNOME's.
+if command -v xfconf-query >/dev/null 2>&1; then
+    xfconf-query -c xfce4-screensaver -p /lock/enabled -n -t bool -s false
 fi
 
-# Check if laptop, install tlp and powertop
+# Remove false-positive internal errors, then disable and purge Apport.
+if [ -f /etc/default/apport ]; then
+    sudo sed -i 's/enabled=1/enabled=0/g' /etc/default/apport
+fi
+if dpkg-query -W -f='${Status}' apport 2>/dev/null | grep -q 'install ok installed'; then
+    sudo systemctl disable apport.service
+    sudo apt purge -y apport
+fi
+
+# Check if laptop, install tlp and powertop. TLP 1.8 reads drop-in files
+# from /etc/tlp.d/ (/etc/default/tlp is no longer used).
 if [ -d "/proc/acpi/button/lid" ]; then
     sudo apt install --install-suggests -y tlp powertop
-    sudo sed -i "s/CPU_BOOST_ON_BAT=1/CPU_BOOST_ON_BAT=0/" /etc/default/tlp
+    sudo install -d -m 0755 /etc/tlp.d
+    printf '%s\n' "# Managed by xubuntu-desktop-setup install-tweaks.sh" \
+        "CPU_BOOST_ON_BAT=0" \
+        | sudo tee /etc/tlp.d/50-xubuntu-desktop-setup.conf >/dev/null
     sudo systemctl restart tlp
 fi
 
-# Change fstrim timer from weekly to hourly
-sudo sed -i 's/OnCalendar=weekly/OnCalendar=hourly/' /usr/lib/systemd/system/fstrim.timer
+# Earlier versions of this script edited util-linux's own fstrim unit
+# files, which breaks fstrim on 26.04 ("mutually exclusive arguments").
+# Reinstall util-linux to restore them if they were modified.
+if dpkg --verify util-linux 2>/dev/null | grep -q '/fstrim\.\(timer\|service\)$'; then
+    sudo apt-get install --reinstall -y util-linux
+fi
 
-# Modify fstrim service to execute with -av option
-sudo sed -i 's/ExecStart=\/sbin\/fstrim/ExecStart=\/sbin\/fstrim -av/' /usr/lib/systemd/system/fstrim.service
-
-# Reload systemd daemon to apply changes
+# Run fstrim hourly instead of weekly, via a drop-in override so package
+# updates neither undo it nor conflict with it. The empty OnCalendar=
+# clears the stock weekly schedule first.
+sudo install -d -m 0755 /etc/systemd/system/fstrim.timer.d
+printf '%s\n' "[Timer]" "OnCalendar=" "OnCalendar=hourly" \
+    | sudo tee /etc/systemd/system/fstrim.timer.d/hourly.conf >/dev/null
 sudo systemctl daemon-reload
-
-# Restart fstrim timer to apply hourly schedule
 sudo systemctl restart fstrim.timer
 
-# Set gsettings to disable touchpad when an external mouse is connected
-gsettings set org.gnome.desktop.peripherals.touchpad send-events disabled-on-external-mouse
+# Disable each touchpad while an external mouse is connected. Touchpads are
+# found by the libinput tapping property, which only touchpads have (their
+# names vary, e.g. "Synaptics TM3471-020"). xfsettingsd applies libinput
+# properties stored per device in the xfconf "pointers" channel, keyed by
+# the device name with "/" removed and spaces turned into "_".
+# "Send Events Mode Enabled" = 0,1 means disabled-on-external-mouse.
+if command -v xinput >/dev/null 2>&1 && command -v xfconf-query >/dev/null 2>&1; then
+    for id in $(xinput list --id-only 2>/dev/null); do
+        if ! xinput list-props "$id" 2>/dev/null | grep -q 'libinput Tapping Enabled ('; then
+            continue
+        fi
+        touchpad="$(xinput list --name-only "$id")"
+        key="$(printf '%s' "$touchpad" | sed 's|/||g; s/ /_/g')"
+        xfconf-query -c pointers -p "/$key/Properties/libinput_Send_Events_Mode_Enabled" \
+            -n -a -t int -s 0 -t int -s 1
+    done
+fi
 
 # Additional tweaks for ThinkPad
 # Configure TrackPoint sensitivity (adjust values as needed)
@@ -78,5 +87,3 @@ gsettings set org.gnome.desktop.peripherals.touchpad send-events disabled-on-ext
 
 # Configure touchpad sensitivity (adjust values as needed)
 #xinput --set-prop "SynPS/2 Synaptics TouchPad" "libinput Accel Speed" 0.5
-
-

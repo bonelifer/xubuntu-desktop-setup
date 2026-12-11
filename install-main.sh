@@ -80,19 +80,16 @@ add_keyed_repo() {
 }
 
 enable_base_repos() {
-    log "Enabling universe/multiverse/partner repositories..."
-    # A dedicated sources.list.d file instead of appending to the shared
-    # /etc/apt/sources.list: re-running this (e.g. a second install-main.sh
-    # pass) overwrites the file with the same content instead of piling up
-    # duplicate active "deb" lines in sources.list on every run.
-    {
-        echo "deb http://archive.ubuntu.com/ubuntu $codename universe"
-        echo "deb http://archive.ubuntu.com/ubuntu $codename multiverse"
-        echo "deb http://archive.ubuntu.com/ubuntu ${codename}-updates multiverse"
-        echo "deb http://archive.ubuntu.com/ubuntu ${codename}-backports main restricted universe multiverse"
-        echo "deb http://security.ubuntu.com/ubuntu/ ${codename}-security multiverse"
-        echo "deb http://archive.canonical.com/ubuntu $codename partner"
-    } | sudo tee /etc/apt/sources.list.d/ubuntu-extra-components.list >/dev/null
+    log "Enabling universe/multiverse components..."
+    # Ubuntu 26.04 keeps its archive in DEB822 format in
+    # /etc/apt/sources.list.d/ubuntu.sources, so the components are enabled
+    # there instead of in a separate .list file that would duplicate it.
+    # add-apt-repository edits ubuntu.sources and is a no-op when a
+    # component is already enabled. The Canonical partner repo is gone.
+    sudo add-apt-repository -y -n universe
+    sudo add-apt-repository -y -n multiverse
+    # Remove the .list file earlier versions of this script wrote.
+    sudo rm -f /etc/apt/sources.list.d/ubuntu-extra-components.list
 }
 
 add_ppas() {
@@ -111,13 +108,16 @@ add_third_party_repos() {
     add_keyed_repo yarn https://dl.yarnpkg.com/debian/pubkey.gpg \
         "deb [signed-by:] https://dl.yarnpkg.com/debian/ stable main"
 
-    add_keyed_repo onedrive https://download.opensuse.org/repositories/home:/npreining:/debian-ubuntu-onedrive/xUbuntu_20.04/Release.key \
-        "deb [signed-by:] https://download.opensuse.org/repositories/home:/npreining:/debian-ubuntu-onedrive/Ubuntu_22.04/ ./"
+    add_keyed_repo onedrive https://download.opensuse.org/repositories/home:/npreining:/debian-ubuntu-onedrive/xUbuntu_26.04/Release.key \
+        "deb [signed-by:] https://download.opensuse.org/repositories/home:/npreining:/debian-ubuntu-onedrive/xUbuntu_26.04/ ./"
 
-    add_keyed_repo systray-x https://download.opensuse.org/repositories/home:/Ximi1970/xUbuntu_20.04/Release.key \
-        "deb [signed-by:] https://download.opensuse.org/repositories/home:/Ximi1970:/Mozilla:/Add-ons/xUbuntu_20.04 ./"
+    add_keyed_repo systray-x https://download.opensuse.org/repositories/home:/Ximi1970:/Mozilla:/Add-ons/xUbuntu_26.04/Release.key \
+        "deb [signed-by:] https://download.opensuse.org/repositories/home:/Ximi1970:/Mozilla:/Add-ons/xUbuntu_26.04 ./"
 
-    add_apt_source spotify "deb http://repository.spotify.com stable non-free"
+    # Key file name from Spotify's Linux download page; it changes when
+    # Spotify rotates the key.
+    add_keyed_repo spotify https://download.spotify.com/debian/pubkey_5384CE82BA52C83A.asc \
+        "deb [signed-by:] https://repository.spotify.com stable non-free"
 }
 
 install_core_packages() {

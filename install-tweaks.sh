@@ -82,6 +82,8 @@ sudo systemctl restart fstrim.timer
 # "Send Events Mode Enabled" = 0,1 means disabled-on-external-mouse.
 if command -v xinput >/dev/null 2>&1 && command -v xfconf-query >/dev/null 2>&1; then
     for id in $(xinput list --id-only 2>/dev/null); do
+        # Floating devices are listed with a "∼" marker; skip non-IDs.
+        case "$id" in ''|*[!0-9]*) continue ;; esac
         if ! xinput list-props "$id" 2>/dev/null | grep -q 'libinput Tapping Enabled ('; then
             continue
         fi
@@ -89,6 +91,23 @@ if command -v xinput >/dev/null 2>&1 && command -v xfconf-query >/dev/null 2>&1;
         key="$(printf '%s' "$touchpad" | sed 's|/||g; s/ /_/g')"
         xfconf-query -c pointers -p "/$key/Properties/libinput_Send_Events_Mode_Enabled" \
             -n -a -t int -s 0 -t int -s 1
+    done
+fi
+
+# Disable the TrackPoint. Same xfconf mechanism as above, setting the X
+# "Device Enabled" property to 0 for every device with "TrackPoint" in its
+# name (e.g. "TPPS/2 Elan TrackPoint" -> TPPS2_Elan_TrackPoint).
+if command -v xinput >/dev/null 2>&1 && command -v xfconf-query >/dev/null 2>&1; then
+    for id in $(xinput list --id-only 2>/dev/null); do
+        # Floating devices are listed with a "∼" marker; skip non-IDs.
+        case "$id" in ''|*[!0-9]*) continue ;; esac
+        trackpoint="$(xinput list --name-only "$id")"
+        case "$trackpoint" in
+            *[Tt]rack[Pp]oint*) ;;
+            *) continue ;;
+        esac
+        key="$(printf '%s' "$trackpoint" | sed 's|/||g; s/ /_/g')"
+        xfconf-query -c pointers -p "/$key/Properties/Device_Enabled" -n -t int -s 0
     done
 fi
 

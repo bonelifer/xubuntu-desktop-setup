@@ -36,7 +36,7 @@ One-line description of every script in the repo. Descriptions are pulled from e
 | `install-ppas.sh` | Optional (`--with-ppas`): adds the PPAs from `packages.conf`, installs `PPA_PACKAGES`, upgrades to the PPA builds, and installs Gotify Tray with `pipx` |
 | `install-starship.sh` | Installs the Starship terminal prompt for Bash |
 | `install-trashy.sh` | Builds and installs the trashy project (safe `rm` replacement) |
-| `install-tweaks.sh` | Installs ThinkPad system tweaks (nano as editor, xfce4-screensaver lock off, Apport removal, TLP with 75%–80% battery charge thresholds, hourly fstrim, touchpad off with an external mouse). Swap is left to `utilities/swap-partition.sh` |
+| `install-tweaks.sh` | Installs ThinkPad system tweaks (nano as editor, xfce4-screensaver lock off, Apport removal, TLP with 75%–80% battery charge thresholds, hourly fstrim, touchpad off with an external mouse, TrackPoint off). Swap is left to `utilities/swap-partition.sh` |
 | `install-usb-audio-select.sh` | Automatically selects USB sound devices (third-party script, © Stephen Ostermiller) |
 | `install-vboxmanage-nopasswd.sh` | Grants passwordless sudo for `/usr/bin/vboxmanage` |
 | `install-vcron.sh` | Installs Zeit CRONTAB (vcron) |

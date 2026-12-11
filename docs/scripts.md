@@ -36,7 +36,7 @@ One-line description of every script in the repo. Descriptions are pulled from e
 | `install-ppas.sh` | Optional (`--with-ppas`): adds the PPAs from `packages.conf`, installs `PPA_PACKAGES`, upgrades to the PPA builds, and installs Gotify Tray with `pipx` |
 | `install-starship.sh` | Installs the Starship terminal prompt for Bash |
 | `install-trashy.sh` | Builds and installs the trashy project (safe `rm` replacement) |
-| `install-tweaks.sh` | Installs ThinkPad system tweaks (screensaver, TLP, fstrim, touchpad, swap) |
+| `install-tweaks.sh` | Installs ThinkPad system tweaks (nano as editor, xfce4-screensaver lock off, Apport removal, TLP, hourly fstrim, touchpad off with an external mouse). Swap is left to `utilities/swap-partition.sh` |
 | `install-usb-audio-select.sh` | Automatically selects USB sound devices (third-party script, © Stephen Ostermiller) |
 | `install-vboxmanage-nopasswd.sh` | Grants passwordless sudo for `/usr/bin/vboxmanage` |
 | `install-vcron.sh` | Installs Zeit CRONTAB (vcron) |
@@ -87,6 +87,14 @@ One-line description of every script in the repo. Descriptions are pulled from e
 | Script | What it does |
 |--------|---------------|
 | `lib/common.sh` | Shared logging/error-handling helpers, sourced by other scripts |
+
+## utilities/
+
+Run by hand when needed; never run by `install-main.sh`.
+
+| Script | What it does |
+|--------|---------------|
+| `utilities/swap-partition.sh` | Sets up a swap partition you name (`DEVICE`): formats it if needed, adds it to `/etc/fstab` by UUID, turns it on. Optional `-r` removes `/swap.img`, `-s N` sets `vm.swappiness` persistently; `-n` dry run. Refuses non-partitions and mounted devices, and asks before erasing a filesystem |
 
 ## contrib/
 

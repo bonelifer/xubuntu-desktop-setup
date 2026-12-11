@@ -53,6 +53,7 @@ Most application config is backed up generically via `backup-restore-configs-man
 - `install-*.sh` — one script per app/tool, called by `install-main.sh`
 - `backup-restore-*.sh` — per-app backup/restore logic (standalone cases only)
 - `lib/common.sh` — shared logging/error-handling helpers
+- `utilities/` — system utilities you run by hand when needed (e.g. `swap-partition.sh`); never run by `install-main.sh`
 - `contrib/` — small utility scripts (repo file listings, a 26.04 repo/package checker), not part of install/backup
 - `backup/` — generated backup output (gitignored, kept via `.gitkeep`)
 

@@ -8,7 +8,7 @@ One-line description of every script in the repo. Descriptions are pulled from e
 |--------|---------------|
 | `install-main.sh` | Orchestrates full system setup: apt repos, packages from `packages.conf`, core `install-*.sh` modules, and optional `--with-<name>` modules |
 | `perform_backup.sh` | Runs all backup steps, theme detection, and package inventory |
-| `perform_restore.sh` | Runs every restore-capable `backup-restore-*.sh` script in restore mode |
+| `perform_restore.sh` | Runs every restore-capable `backup-restore-*.sh` script in restore mode. Run directly, or last from `install-main.sh --with-restore` |
 
 ## Install scripts
 

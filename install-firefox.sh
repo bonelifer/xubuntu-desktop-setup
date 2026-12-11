@@ -3,7 +3,8 @@
 # Script: install-firefox.sh
 # Description: Switches Firefox from Ubuntu Snap to Mozilla's official
 #              APT repository, removes the Snap, pins Mozilla packages,
-#              and restores the Firefox profile.
+#              and sets the Firefox icon. The profile is restored by
+#              perform_restore.sh (install-main.sh --with-restore).
 # Ubuntu: 26.04+ (Resolute and newer)
 # Reference: https://support.mozilla.org/en-US/kb/install-firefox-linux
 
@@ -191,11 +192,6 @@ main() {
     log "Firefox has been successfully installed from Mozilla's APT repository."
 
     set_firefox_icon
-
-    # Restore Firefox profile (via the generic config manager).
-    # backup-restore-firefox.sh was folded into backup-restore-configs_paths.sh.
-    #
-    # bash "$SCRIPT_DIR/backup-restore-configs-manager.sh" -r
 }
 
 main "$@"

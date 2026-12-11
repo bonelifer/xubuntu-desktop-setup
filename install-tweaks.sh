@@ -39,9 +39,10 @@ fi
 # Check if laptop, install tlp and powertop. TLP 1.8 reads drop-in files
 # from /etc/tlp.d/ (/etc/default/tlp is no longer used). The battery starts
 # charging below 75% and stops at 80%, which reduces battery wear on a
-# laptop that is mostly plugged in.
+# laptop that is mostly plugged in. Suggested packages are skipped: with
+# them apt pulls in ~90 more (postfix, redis-server, Ruby, a DKMS module).
 if [ -d "/proc/acpi/button/lid" ]; then
-    sudo apt install --install-suggests -y tlp powertop
+    sudo apt install -y tlp powertop
     sudo install -d -m 0755 /etc/tlp.d
     printf '%s\n' "# Managed by xubuntu-desktop-setup install-tweaks.sh" \
         "CPU_BOOST_ON_BAT=0" \
@@ -49,6 +50,9 @@ if [ -d "/proc/acpi/button/lid" ]; then
         "STOP_CHARGE_THRESH_BAT0=80" \
         | sudo tee /etc/tlp.d/50-xubuntu-desktop-setup.conf >/dev/null
     sudo systemctl restart tlp
+    # Restarting the service does not apply charge thresholds right away;
+    # setcharge writes them to the battery now (TLP also sets them at boot).
+    sudo tlp setcharge
 fi
 
 # Earlier versions of this script edited util-linux's own fstrim unit
@@ -78,6 +82,8 @@ sudo systemctl restart fstrim.timer
 # "Send Events Mode Enabled" = 0,1 means disabled-on-external-mouse.
 if command -v xinput >/dev/null 2>&1 && command -v xfconf-query >/dev/null 2>&1; then
     for id in $(xinput list --id-only 2>/dev/null); do
+        # Floating devices are listed with a "∼" marker; skip non-IDs.
+        case "$id" in ''|*[!0-9]*) continue ;; esac
         if ! xinput list-props "$id" 2>/dev/null | grep -q 'libinput Tapping Enabled ('; then
             continue
         fi
@@ -85,6 +91,23 @@ if command -v xinput >/dev/null 2>&1 && command -v xfconf-query >/dev/null 2>&1;
         key="$(printf '%s' "$touchpad" | sed 's|/||g; s/ /_/g')"
         xfconf-query -c pointers -p "/$key/Properties/libinput_Send_Events_Mode_Enabled" \
             -n -a -t int -s 0 -t int -s 1
+    done
+fi
+
+# Disable the TrackPoint. Same xfconf mechanism as above, setting the X
+# "Device Enabled" property to 0 for every device with "TrackPoint" in its
+# name (e.g. "TPPS/2 Elan TrackPoint" -> TPPS2_Elan_TrackPoint).
+if command -v xinput >/dev/null 2>&1 && command -v xfconf-query >/dev/null 2>&1; then
+    for id in $(xinput list --id-only 2>/dev/null); do
+        # Floating devices are listed with a "∼" marker; skip non-IDs.
+        case "$id" in ''|*[!0-9]*) continue ;; esac
+        trackpoint="$(xinput list --name-only "$id")"
+        case "$trackpoint" in
+            *[Tt]rack[Pp]oint*) ;;
+            *) continue ;;
+        esac
+        key="$(printf '%s' "$trackpoint" | sed 's|/||g; s/ /_/g')"
+        xfconf-query -c pointers -p "/$key/Properties/Device_Enabled" -n -t int -s 0
     done
 fi
 

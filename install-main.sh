@@ -3,6 +3,7 @@
 # Script: install-main.sh
 # Description:
 # Orchestrates the setup of a new Ubuntu/Xubuntu system by:
+# 0. Installing curl and rsync, which a fresh install may not have.
 # 1. Enabling universe/multiverse and the third-party vendor repos (no PPAs;
 #    those are added only by the optional --with-ppas module).
 # 2. Refreshing package lists and performing a full upgrade.
@@ -60,7 +61,7 @@ for arg in "$@"; do
 done
 
 require_not_root
-require_cmd sudo curl wget
+require_cmd sudo wget
 
 add_apt_source() {
     # add_apt_source <list-name> <deb-line...>
@@ -76,6 +77,16 @@ add_keyed_repo() {
     sudo mkdir -p /etc/apt/keyrings
     curl -fsSL "$key_url" | sudo gpg --dearmor --yes -o "$keyring"
     add_apt_source "$name" "${deb_line/signed-by:/signed-by=$keyring}"
+}
+
+install_prerequisites() {
+    log "Installing curl and rsync..."
+    # Neither is guaranteed on Ubuntu 26.04: no Xubuntu/Ubuntu metapackage
+    # depends on curl, and rsync is only a Recommends of ubuntu-standard.
+    # curl is needed below for repo signing keys; rsync by the backup and
+    # restore scripts.
+    sudo apt-get update
+    sudo apt-get install -y curl rsync
 }
 
 enable_base_repos() {
@@ -206,6 +217,7 @@ install_gotify_tray() {
 }
 
 main() {
+    install_prerequisites
     enable_base_repos
     add_third_party_repos
     install_core_packages

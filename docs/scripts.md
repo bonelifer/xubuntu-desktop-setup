@@ -16,7 +16,7 @@ One-line description of every script in the repo. Descriptions are pulled from e
 |--------|---------------|
 | `install-add-sudoers-no-password.sh` | Adds the current user to sudoers for password-less `sudo` |
 | `install-adjust-important-folders.sh` | Updates `user-dirs.dirs` to configure default XDG user directories |
-| `install-and-activate-filebot-license.sh` | Activates a FileBot license using a provided license file |
+| `install-and-activate-filebot-license.sh` | Installs FileBot from its official apt repo and activates a FileBot license using a provided license file |
 | `install-angryipscanner.sh` | Downloads and installs the latest Angry IP Scanner `.deb` release |
 | `install-apart-gtk.sh` | Downloads and installs the apart-gtk package from a GitHub release |
 | `install-applauncher.sh` | Installs AppImageLauncher (and `ail-cli`) from the latest GitHub release `.deb` |
@@ -43,7 +43,6 @@ One-line description of every script in the repo. Descriptions are pulled from e
 | `install-virtual-machines.sh` | Installs and configures virtualization tools (QEMU, etc.) |
 | `install-webmin.sh` | Installs Webmin via its official installer script |
 | `install-winehq.sh` | Installs WineHQ and Winetricks |
-| `install-yppa-manager.sh` | Installs Y-PPA-Manager via its apt repository |
 | `install-zulu-jdk.sh` | Installs Zulu JDK (current LTS) on Ubuntu |
 
 ## Uninstall scripts

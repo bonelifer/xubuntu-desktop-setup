@@ -24,7 +24,7 @@ Personal provisioning toolkit for a Xubuntu/XFCE desktop: install software, then
 | `--with-sudoers-nopasswd` | `install-add-sudoers-no-password.sh` | Adds the current user to sudoers for password-less `sudo` |
 | `--with-vboxmanage-nopasswd` | `install-vboxmanage-nopasswd.sh` | Grants the sudo group passwordless sudo for `vboxmanage`, so VirtualBox VMs can be managed without a password prompt |
 | `--with-xdg-user-dirs` | `install-adjust-important-folders.sh` | Configures default XDG user directories (`user-dirs.dirs`) |
-| `--with-filebot-license` | `install-and-activate-filebot-license.sh` | Activates a FileBot license from a provided license file |
+| `--with-filebot-license` | `install-and-activate-filebot-license.sh` | Installs FileBot from its official apt repo and activates a license from a provided license file |
 | `--with-apt-mirror` | `install-apt-select-mirror.sh` | Selects and configures the fastest US apt mirror via `apt-select` |
 | `--with-ppas` | `install-ppas.sh` | Adds the PPAs in `packages.conf`, installs the packages only they provide, and upgrades Ubuntu packages to the newer PPA builds. The core install uses no PPAs |
 

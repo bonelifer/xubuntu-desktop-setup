@@ -130,20 +130,12 @@ install_core_packages() {
     log "Installing core packages..."
     sudo apt install -y --install-recommends "${APT_PACKAGES[@]}"
 
-    local version_id
-    version_id="$(. /etc/os-release && echo "$VERSION_ID")"
-    if dpkg --compare-versions "$version_id" ge "22.04"; then
-        sudo apt install -y webp-pixbuf-loader
-    else
-        log "OS version $version_id predates 22.04; skipping webp-pixbuf-loader."
-    fi
-
-    log "Installing PHP 8.4..."
+    log "Installing PHP 8.5..."
     sudo apt install -y "${PHP_PACKAGES[@]}"
-    sudo systemctl restart php8.4-fpm.service
+    sudo systemctl restart php8.5-fpm.service
 
     log "Installing DVD integration..."
-    sudo apt install -y libdvd-pkg libdvdread7
+    sudo apt install -y libdvd-pkg libdvdread8t64
     sudo dpkg-reconfigure libdvd-pkg
 
     log "Accepting ttf-mscorefonts-installer EULA and installing..."

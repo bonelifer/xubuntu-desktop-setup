@@ -37,12 +37,16 @@ if dpkg-query -W -f='${Status}' apport 2>/dev/null | grep -q 'install ok install
 fi
 
 # Check if laptop, install tlp and powertop. TLP 1.8 reads drop-in files
-# from /etc/tlp.d/ (/etc/default/tlp is no longer used).
+# from /etc/tlp.d/ (/etc/default/tlp is no longer used). The battery starts
+# charging below 75% and stops at 80%, which reduces battery wear on a
+# laptop that is mostly plugged in.
 if [ -d "/proc/acpi/button/lid" ]; then
     sudo apt install --install-suggests -y tlp powertop
     sudo install -d -m 0755 /etc/tlp.d
     printf '%s\n' "# Managed by xubuntu-desktop-setup install-tweaks.sh" \
         "CPU_BOOST_ON_BAT=0" \
+        "START_CHARGE_THRESH_BAT0=75" \
+        "STOP_CHARGE_THRESH_BAT0=80" \
         | sudo tee /etc/tlp.d/50-xubuntu-desktop-setup.conf >/dev/null
     sudo systemctl restart tlp
 fi

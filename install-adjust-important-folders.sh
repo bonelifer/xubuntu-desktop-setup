@@ -13,6 +13,7 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/common.sh
 source "$SCRIPT_DIR/lib/common.sh"
+require_ubuntu_2604
 
 # Must run as the actual desktop user, not root -- otherwise $HOME resolves
 # to /root and this would silently edit root's user-dirs.dirs instead of

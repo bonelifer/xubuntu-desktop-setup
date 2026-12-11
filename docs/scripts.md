@@ -26,14 +26,14 @@ One-line description of every script in the repo. Descriptions are pulled from e
 | `install-claude-code.sh` | Installs the Claude Code CLI via Anthropic's official installer |
 | `install-claude-desktop.sh` | Installs Claude Desktop via Anthropic's official apt repo |
 | `install-communications.sh` | Installs Zoom and Discord via direct `.deb` download |
-| `install-docker.sh` | Installs Docker CE on Ubuntu 22.04 |
+| `install-docker.sh` | Installs Docker CE from Docker's apt repo |
 | `install-drill-search.sh` | Installs and integrates the Drill Search AppImage with AppImageLauncher |
 | `install-firefox.sh` | Switches Firefox from the Ubuntu snap to Mozilla's official apt package |
 | `install-git-credential-manager.sh` | Installs Git Credential Manager on Linux |
 | `install-git.sh` | Configures Git identity and installs GitHub Desktop |
 | `install-mergerfs.sh` | Downloads and installs mergerfs from GitHub |
 | `install-mouse-pointer-settings.sh` | Manages dconf mouse/pointer settings for a ThinkPad laptop (dump/load) |
-| `install-ppas.sh` | Optional (`--with-ppas`): adds the PPAs from `packages.conf`, installs `PPA_PACKAGES`, and upgrades to the PPA builds |
+| `install-ppas.sh` | Optional (`--with-ppas`): adds the PPAs from `packages.conf`, installs `PPA_PACKAGES`, upgrades to the PPA builds, and installs Gotify Tray with `pipx` |
 | `install-starship.sh` | Installs the Starship terminal prompt for Bash |
 | `install-trashy.sh` | Builds and installs the trashy project (safe `rm` replacement) |
 | `install-tweaks.sh` | Installs ThinkPad system tweaks (screensaver, TLP, fstrim, touchpad, swap) |

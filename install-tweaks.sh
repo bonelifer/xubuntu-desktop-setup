@@ -56,10 +56,12 @@ fi
 
 # Run fstrim hourly instead of weekly, via a drop-in override so package
 # updates neither undo it nor conflict with it. The empty OnCalendar=
-# clears the stock weekly schedule first, and RandomizedDelaySec=0 drops
-# the stock timer's random delay of up to 100 minutes before each run.
+# clears the stock weekly schedule first. RandomizedDelaySec=0 drops the
+# stock timer's random delay of up to 100 minutes, and AccuracySec=1min
+# replaces its 1h accuracy window, so each run starts on the hour.
 sudo install -d -m 0755 /etc/systemd/system/fstrim.timer.d
 printf '%s\n' "[Timer]" "OnCalendar=" "OnCalendar=hourly" "RandomizedDelaySec=0" \
+    "AccuracySec=1min" \
     | sudo tee /etc/systemd/system/fstrim.timer.d/hourly.conf >/dev/null
 sudo systemctl daemon-reload
 sudo systemctl restart fstrim.timer

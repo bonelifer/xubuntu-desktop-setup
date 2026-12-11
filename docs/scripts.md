@@ -92,6 +92,7 @@ One-line description of every script in the repo. Descriptions are pulled from e
 
 | Script | What it does |
 |--------|---------------|
+| `contrib/check-resolute.py` | Read-only check that every PPA, apt repo and apt package the scripts use exists for Ubuntu 26.04 (`check`; `--series` for another release) |
 | `contrib/filelist.sh` | Lists repo-root directories and backup/restore-named files |
 | `contrib/other-file-list.sh` | Lists repo-root directories and non-backup/restore-named files |
 | `contrib/output.sh` | Lists repo-root directories and files, unfiltered |

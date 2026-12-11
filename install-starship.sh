@@ -6,6 +6,11 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/common.sh
+source "$SCRIPT_DIR/lib/common.sh"
+require_ubuntu_2604
+
 # Function to check if a command exists
 command_exists() {
     command -v "$1" >/dev/null 2>&1

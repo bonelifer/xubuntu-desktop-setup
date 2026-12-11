@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 #
 # Script: install-docker.sh
-# Description: Install Docker-ce on Ubuntu 22.04
+# Description: Install Docker-ce on Ubuntu 26.04
 # Reference: https://docs.docker.com/engine/install/linux-postinstall/
 #
 
@@ -10,6 +10,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/common.sh
 source "$SCRIPT_DIR/lib/common.sh"
+require_ubuntu_2604
 
 # Remove old Docker packages, if present (apt exits 0 even when none are installed).
 sudo apt remove -y docker docker-engine docker.io containerd runc || true

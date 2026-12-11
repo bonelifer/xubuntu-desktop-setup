@@ -7,6 +7,11 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/common.sh
+source "$SCRIPT_DIR/lib/common.sh"
+require_ubuntu_2604
+
 # Check if pip is installed, if not, install it
 if ! command -v pip3 &>/dev/null; then
     echo "Installing pip..."

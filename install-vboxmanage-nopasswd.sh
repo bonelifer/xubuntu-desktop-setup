@@ -14,6 +14,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/common.sh
 source "$SCRIPT_DIR/lib/common.sh"
+require_ubuntu_2604
 
 echo '%sudo ALL=(ALL) NOPASSWD: /usr/bin/vboxmanage' | sudo tee /etc/sudoers.d/virtualbox >/dev/null
 log "Granted passwordless sudo for /usr/bin/vboxmanage to the sudo group."

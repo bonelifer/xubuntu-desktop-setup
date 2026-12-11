@@ -60,6 +60,7 @@ for arg in "$@"; do
     esac
 done
 
+require_ubuntu_2604
 require_not_root
 require_cmd sudo wget
 
@@ -203,11 +204,6 @@ install_grub_customizer() {
     sudo apt install -y grub-customizer
 }
 
-install_gotify_tray() {
-    log "Installing Gotify Tray..."
-    pip3 install gotify-tray
-}
-
 main() {
     install_prerequisites
     enable_base_repos
@@ -218,7 +214,6 @@ main() {
     run_core_modules
     run_optional_modules
     install_grub_customizer
-    install_gotify_tray
 
     if command -v thunar &>/dev/null && [ -n "${DISPLAY:-}" ]; then
         thunar "$SCRIPT_DIR/notes" &

@@ -4,7 +4,7 @@ Personal provisioning toolkit for a Xubuntu/XFCE desktop: install software, then
 
 ## Requirements
 
-- Xubuntu/Ubuntu (tested on 22.04)
+- Xubuntu/Ubuntu 26.04 only: the `install-*.sh` scripts stop with an error on any other release. The backup scripts are not limited, so they can run on the old system before a reinstall.
 - `bash`, `sudo`
 
 ## Install
@@ -26,7 +26,7 @@ Personal provisioning toolkit for a Xubuntu/XFCE desktop: install software, then
 | `--with-xdg-user-dirs` | `install-adjust-important-folders.sh` | Configures default XDG user directories (`user-dirs.dirs`) |
 | `--with-filebot-license` | `install-and-activate-filebot-license.sh` | Installs FileBot from its official apt repo and activates a license from a provided license file |
 | `--with-apt-mirror` | `install-apt-select-mirror.sh` | Selects and configures the fastest US apt mirror via `apt-select` |
-| `--with-ppas` | `install-ppas.sh` | Adds the PPAs in `packages.conf`, installs the packages only they provide, and upgrades Ubuntu packages to the newer PPA builds. The core install uses no PPAs |
+| `--with-ppas` | `install-ppas.sh` | Adds the PPAs in `packages.conf`, installs the packages only they provide, upgrades Ubuntu packages to the newer PPA builds, and installs Gotify Tray with `pipx`. The core install uses no PPAs |
 
 ## Backup / restore
 

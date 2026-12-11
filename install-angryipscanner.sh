@@ -7,6 +7,11 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/common.sh
+source "$SCRIPT_DIR/lib/common.sh"
+require_ubuntu_2604
+
 # Set the URL of the latest Angry IP Scanner DEB package
 DOWNLOAD_URL="https://github.com/angryip/ipscan/releases/latest/download/ipscan_amd64.deb"
 

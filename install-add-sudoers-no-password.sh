@@ -11,6 +11,11 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/common.sh
+source "$SCRIPT_DIR/lib/common.sh"
+require_ubuntu_2604
+
 # Check if the script is being run with sudo privileges
 if [ "$(id -u)" != "0" ]; then
     echo "Please run this script with sudo."

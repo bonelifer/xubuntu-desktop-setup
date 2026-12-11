@@ -37,7 +37,21 @@ require_cmd() {
     done
 }
 
-# Prints the distro release codename (e.g. "jammy", "noble"), or "unknown"
+# Stops the script unless it runs on Ubuntu 26.04 (Xubuntu reports
+# ID=ubuntu), the only release the install-*.sh scripts support. Point
+# releases such as 26.04.1 keep VERSION_ID=26.04.
+require_ubuntu_2604() {
+    local id="" version_id=""
+    if [ -r /etc/os-release ]; then
+        id="$(. /etc/os-release && echo "${ID:-}")"
+        version_id="$(. /etc/os-release && echo "${VERSION_ID:-}")"
+    fi
+    if [ "$id" != "ubuntu" ] || [ "$version_id" != "26.04" ]; then
+        die "This script supports Ubuntu/Xubuntu 26.04 only (found: ${id:-unknown} ${version_id:-unknown})."
+    fi
+}
+
+# Prints the distro release codename (e.g. "resolute"), or "unknown"
 # if lsb_release is unavailable.
 detect_codename() {
     if command -v lsb_release &>/dev/null; then

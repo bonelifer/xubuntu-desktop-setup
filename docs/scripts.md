@@ -6,7 +6,7 @@ One-line description of every script in the repo. Descriptions are pulled from e
 
 | Script | What it does |
 |--------|---------------|
-| `install-main.sh` | Orchestrates full system setup: repos/PPAs, packages from `packages.conf`, core `install-*.sh` modules, and optional `--with-<name>` modules |
+| `install-main.sh` | Orchestrates full system setup: apt repos, packages from `packages.conf`, core `install-*.sh` modules, and optional `--with-<name>` modules |
 | `perform_backup.sh` | Runs all backup steps, theme detection, and package inventory |
 | `perform_restore.sh` | Runs every restore-capable `backup-restore-*.sh` script in restore mode |
 
@@ -19,7 +19,7 @@ One-line description of every script in the repo. Descriptions are pulled from e
 | `install-and-activate-filebot-license.sh` | Activates a FileBot license using a provided license file |
 | `install-angryipscanner.sh` | Downloads and installs the latest Angry IP Scanner `.deb` release |
 | `install-apart-gtk.sh` | Downloads and installs the apart-gtk package from a GitHub release |
-| `install-applauncher.sh` | Installs AppImageLauncher via its PPA |
+| `install-applauncher.sh` | Installs AppImageLauncher (and `ail-cli`) from the latest GitHub release `.deb` |
 | `install-apt-select-mirror.sh` | Automates selecting and updating the fastest apt mirror |
 | `install-atuin.sh` | Installs Atuin (shell history sync/search) via its official installer |
 | `install-chatgpt.sh` | Installs the ChatGPT desktop app from OpenAI's official `.deb` |
@@ -33,6 +33,7 @@ One-line description of every script in the repo. Descriptions are pulled from e
 | `install-git.sh` | Configures Git identity and installs GitHub Desktop |
 | `install-mergerfs.sh` | Downloads and installs mergerfs from GitHub |
 | `install-mouse-pointer-settings.sh` | Manages dconf mouse/pointer settings for a ThinkPad laptop (dump/load) |
+| `install-ppas.sh` | Optional (`--with-ppas`): adds the PPAs from `packages.conf`, installs `PPA_PACKAGES`, and upgrades to the PPA builds |
 | `install-starship.sh` | Installs the Starship terminal prompt for Bash |
 | `install-trashy.sh` | Builds and installs the trashy project (safe `rm` replacement) |
 | `install-tweaks.sh` | Installs ThinkPad system tweaks (screensaver, TLP, fstrim, touchpad, swap) |

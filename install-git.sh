@@ -33,8 +33,8 @@ else
     sed -i "s|^GIT_USER_EMAIL=.*|GIT_USER_EMAIL=\"$GIT_USER_EMAIL\"|" "$GIT_CONF"
 fi
 
-# Install git and GitHub Desktop
-echo "ppa:git-core/ppa" | sudo tee /etc/apt/sources.list.d/git-core.list
+# Install git (from Ubuntu; the optional install-ppas.sh module upgrades it
+# from ppa:git-core/ppa) and GitHub Desktop
 wget -qO - https://mirror.mwt.me/shiftkey-desktop/gpgkey | gpg --dearmor | sudo tee /usr/share/keyrings/mwt-desktop.gpg > /dev/null
 sudo sh -c 'echo "deb [arch=amd64 signed-by=/usr/share/keyrings/mwt-desktop.gpg] https://mirror.mwt.me/shiftkey-desktop/deb/ any main" > /etc/apt/sources.list.d/mwt-desktop.list'
 if ! { sudo apt update && sudo apt install -y git github-desktop; }; then

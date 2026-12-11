@@ -3,7 +3,8 @@
 # Script: install-main.sh
 # Description:
 # Orchestrates the setup of a new Ubuntu/Xubuntu system by:
-# 1. Enabling universe/multiverse/partner repositories and third-party PPAs/repos.
+# 1. Enabling universe/multiverse and the third-party vendor repos (no PPAs;
+#    those are added only by the optional --with-ppas module).
 # 2. Refreshing package lists and performing a full upgrade.
 # 3. Installing the core package set (packages.conf), PHP, DVD codecs, fonts,
 #    topgrade, and Node.js.
@@ -88,13 +89,6 @@ enable_base_repos() {
     sudo add-apt-repository -y -n multiverse
     # Remove the .list file earlier versions of this script wrote.
     sudo rm -f /etc/apt/sources.list.d/ubuntu-extra-components.list
-}
-
-add_ppas() {
-    log "Adding PPAs..."
-    for ppa in "${PPAS[@]}"; do
-        sudo add-apt-repository -y "$ppa"
-    done
 }
 
 add_third_party_repos() {
@@ -213,7 +207,6 @@ install_gotify_tray() {
 
 main() {
     enable_base_repos
-    add_ppas
     add_third_party_repos
     install_core_packages
     install_snaps

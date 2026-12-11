@@ -4,8 +4,8 @@
 # Description: Installs system tweaks for a ThinkPad laptop running
 # Xubuntu 26.04 -- sets nano as the default editor, disables the
 # xfce4-screensaver lock, removes Apport, installs and configures TLP,
-# runs fstrim hourly, and disables touchpads while an external mouse is
-# connected.
+# runs fstrim hourly, disables touchpads while an external mouse is
+# connected, and disables the TrackPoint.
 #
 # Swap is not changed here: use utilities/swap-partition.sh, run by hand
 # with the partition named explicitly.
@@ -94,22 +94,16 @@ if command -v xinput >/dev/null 2>&1 && command -v xfconf-query >/dev/null 2>&1;
     done
 fi
 
-# Disable the TrackPoint. Same xfconf mechanism as above, setting the X
-# "Device Enabled" property to 0 for every device with "TrackPoint" in its
-# name (e.g. "TPPS/2 Elan TrackPoint" -> TPPS2_Elan_TrackPoint).
-if command -v xinput >/dev/null 2>&1 && command -v xfconf-query >/dev/null 2>&1; then
-    for id in $(xinput list --id-only 2>/dev/null); do
-        # Floating devices are listed with a "∼" marker; skip non-IDs.
-        case "$id" in ''|*[!0-9]*) continue ;; esac
-        trackpoint="$(xinput list --name-only "$id")"
-        case "$trackpoint" in
-            *[Tt]rack[Pp]oint*) ;;
-            *) continue ;;
-        esac
-        key="$(printf '%s' "$trackpoint" | sed 's|/||g; s/ /_/g')"
-        xfconf-query -c pointers -p "/$key/Properties/Device_Enabled" -n -t int -s 0
-    done
-fi
+# Disable the TrackPoint with a udev rule that tells libinput to ignore
+# every input device with "TrackPoint" in its name. It works below X/XFCE
+# (also on Wayland) for all users, and takes effect at the next login or
+# reboot.
+printf '%s\n' \
+    "# Managed by xubuntu-desktop-setup install-tweaks.sh: libinput ignores the TrackPoint." \
+    'ACTION=="add|change", KERNEL=="event*", ATTRS{name}=="*TrackPoint*", ENV{LIBINPUT_IGNORE_DEVICE}="1"' \
+    | sudo tee /etc/udev/rules.d/90-disable-trackpoint.rules >/dev/null
+sudo udevadm control --reload
+sudo udevadm trigger --action=change --subsystem-match=input
 
 # Additional tweaks for ThinkPad
 # Configure TrackPoint sensitivity (adjust values as needed)

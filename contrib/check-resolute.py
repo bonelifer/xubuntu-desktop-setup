@@ -43,7 +43,7 @@ HTTP_RETRIES = 3
 USER_AGENT = "xubuntu-desktop-setup-checker"
 
 # Arrays in packages.conf that hold apt package names.
-APT_ARRAYS = ("APT_PACKAGES", "PHP_PACKAGES")
+APT_ARRAYS = ("APT_PACKAGES", "PPA_PACKAGES", "PHP_PACKAGES")
 
 # Packages installed from outside packages.conf by install-main.sh itself.
 MAIN_EXTRA_PACKAGES = (
@@ -86,11 +86,9 @@ THIRD_PARTY_REPOS = (
      ("contrib",)),
 )
 
-# PPAs added outside packages.conf.
-EXTRA_PPAS = (
-    ("install-git.sh", "ppa:git-core/ppa"),
-    ("install-applauncher.sh", "ppa:appimagelauncher-team/stable"),
-)
+# PPAs added outside packages.conf, as (script, ppa) pairs. None today:
+# install-ppas.sh adds every PPA from packages.conf.
+EXTRA_PPAS: tuple[tuple[str, str], ...] = ()
 
 INSTALL_LINE_RE = re.compile(r"\bapt(?:-get)?\s+install\b(.*)")
 

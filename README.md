@@ -15,7 +15,7 @@ Personal provisioning toolkit for a Xubuntu/XFCE desktop: install software, then
 ./install-main.sh --with-webmin --with-mergerfs
 ```
 
-`install-main.sh` is a thin orchestrator — it installs packages/PPAs/snaps/flatpaks from `packages.conf`, then runs each core `install-*.sh` module. Optional modules (hardware-specific, security-sensitive, or dependent on external files) only run when explicitly requested:
+`install-main.sh` is a thin orchestrator — it installs apt packages/snaps/flatpaks from `packages.conf`, then runs each core `install-*.sh` module. Optional modules (hardware-specific, security-sensitive, or dependent on external files) only run when explicitly requested:
 
 | Flag | Script | What it does |
 |------|--------|---------------|
@@ -26,6 +26,7 @@ Personal provisioning toolkit for a Xubuntu/XFCE desktop: install software, then
 | `--with-xdg-user-dirs` | `install-adjust-important-folders.sh` | Configures default XDG user directories (`user-dirs.dirs`) |
 | `--with-filebot-license` | `install-and-activate-filebot-license.sh` | Activates a FileBot license from a provided license file |
 | `--with-apt-mirror` | `install-apt-select-mirror.sh` | Selects and configures the fastest US apt mirror via `apt-select` |
+| `--with-ppas` | `install-ppas.sh` | Adds the PPAs in `packages.conf`, installs the packages only they provide, and upgrades Ubuntu packages to the newer PPA builds. The core install uses no PPAs |
 
 ## Backup / restore
 

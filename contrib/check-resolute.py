@@ -57,22 +57,14 @@ MAIN_EXTRA_PACKAGES = (
 THIRD_PARTY_REPOS = (
     ("install-main.sh: yarn", "https://dl.yarnpkg.com/debian", "stable",
      ("main",)),
-    ("install-main.sh: onedrive (current 22.04 path)",
-     "https://download.opensuse.org/repositories/home:/npreining:/"
-     "debian-ubuntu-onedrive/Ubuntu_22.04", "./", ()),
-    ("install-main.sh: onedrive (26.04 path)",
+    ("install-main.sh: onedrive",
      "https://download.opensuse.org/repositories/home:/npreining:/"
      "debian-ubuntu-onedrive/xUbuntu_26.04", "./", ()),
-    ("install-main.sh: systray-x (current 20.04 path)",
-     "https://download.opensuse.org/repositories/home:/Ximi1970:/Mozilla:/"
-     "Add-ons/xUbuntu_20.04", "./", ()),
-    ("install-main.sh: systray-x (26.04 path)",
+    ("install-main.sh: systray-x",
      "https://download.opensuse.org/repositories/home:/Ximi1970:/Mozilla:/"
      "Add-ons/xUbuntu_26.04", "./", ()),
-    ("install-main.sh: spotify", "http://repository.spotify.com", "stable",
+    ("install-main.sh: spotify", "https://repository.spotify.com", "stable",
      ("non-free",)),
-    ("install-main.sh: canonical partner", "http://archive.canonical.com/ubuntu",
-     "{series}", ("partner",)),
     ("install-firefox.sh: mozilla", "https://packages.mozilla.org/apt",
      "mozilla", ("main",)),
     ("install-git.sh: shiftkey github-desktop",

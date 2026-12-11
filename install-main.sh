@@ -13,6 +13,9 @@
 # 5. Running each core install-*.sh module (packages.conf: CORE_MODULES).
 # 6. Optionally running hardware-specific/security-sensitive modules when
 #    explicitly requested with --with-<name> (packages.conf: OPTIONAL_MODULES).
+# 7. With --with-restore only, restoring user data (perform_restore.sh) as
+#    the very last step, after everything is installed. No other install
+#    script restores user data.
 #
 # Usage:
 #   ./install-main.sh [--with-<optional-module> ...] [--list] [-h|--help]
@@ -191,10 +194,26 @@ run_core_modules() {
 
 run_optional_modules() {
     for key in "${with_modules[@]}"; do
+        # restore runs last, in run_restore_if_requested.
+        [ "$key" = "restore" ] && continue
         local module="${OPTIONAL_MODULES[$key]}"
         local module_path="$SCRIPT_DIR/$module"
         log "--- optional: $module ---"
         bash "$module_path"
+    done
+}
+
+# Restore user data only when --with-restore was given. Runs after every
+# install step, so packages installed later cannot overwrite restored
+# configs.
+run_restore_if_requested() {
+    local key
+    for key in "${with_modules[@]}"; do
+        if [ "$key" = "restore" ]; then
+            log "--- optional: ${OPTIONAL_MODULES[restore]} ---"
+            bash "$SCRIPT_DIR/${OPTIONAL_MODULES[restore]}"
+            return
+        fi
     done
 }
 
@@ -214,6 +233,7 @@ main() {
     run_core_modules
     run_optional_modules
     install_grub_customizer
+    run_restore_if_requested
 
     if command -v thunar &>/dev/null && [ -n "${DISPLAY:-}" ]; then
         thunar "$SCRIPT_DIR/notes" &

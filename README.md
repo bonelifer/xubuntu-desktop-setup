@@ -27,6 +27,7 @@ Personal provisioning toolkit for a Xubuntu/XFCE desktop: install software, then
 | `--with-filebot-license` | `install-and-activate-filebot-license.sh` | Installs FileBot from its official apt repo and activates a license from a provided license file |
 | `--with-apt-mirror` | `install-apt-select-mirror.sh` | Selects and configures the fastest US apt mirror via `apt-select` |
 | `--with-ppas` | `install-ppas.sh` | Adds the PPAs in `packages.conf`, installs the packages only they provide, upgrades Ubuntu packages to the newer PPA builds, and installs Gotify Tray with `pipx`. The core install uses no PPAs |
+| `--with-restore` | `perform_restore.sh` | Restores user data and configs from the backup as the last step, after everything is installed. No install script restores data otherwise |
 
 ## Backup / restore
 

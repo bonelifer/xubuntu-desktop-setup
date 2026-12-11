@@ -141,7 +141,7 @@ enable_partition() {
         [ -n "$uuid" ] || die "Could not read the UUID of $device."
     fi
 
-    if grep -qE "^[[:space:]]*UUID=$uuid[[:space:]]" /etc/fstab; then
+    if grep -qE "^[[:space:]]*UUID=${uuid}[[:space:]]" /etc/fstab; then
         log "/etc/fstab already has UUID=$uuid."
     else
         backup_fstab

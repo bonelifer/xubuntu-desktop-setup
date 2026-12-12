@@ -80,6 +80,8 @@ install_latest_github_deb() {
     fi
 
     temp_dir="$(mktemp -d)"
+    # Let apt's unprivileged _apt user read the .deb.
+    chmod 755 "$temp_dir"
     log "Downloading ${download_url##*/}..."
     # apt-get resolves the package's dependencies, unlike dpkg -i.
     curl -fsSL --max-time 300 -o "$temp_dir/${download_url##*/}" "$download_url" &&

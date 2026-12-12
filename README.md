@@ -72,7 +72,7 @@ Most application config is backed up generically via `backup-restore-configs-man
 - `backup/` — generated backup output (gitignored, kept via `.gitkeep`)
 - `logs/` — logs of `install-main.sh` runs (gitignored, kept via `.gitkeep`)
 
-See [docs/scripts.md](docs/scripts.md) for a one-line description of every script in the repo.
+See [docs/scripts.md](docs/scripts.md) for a one-line description of every script in the repo, and [docs/development-tools.md](docs/development-tools.md) for the development tools it installs.
 
 ## Acknowledgments
 

@@ -68,7 +68,7 @@ One-line description of every script in the repo. Descriptions are pulled from e
 | `backup-restore-fonts.sh` | Backs up/restores hand-installed font files |
 | `backup-restore-keepassxc.sh` | Backs up/restores the last active KeePassXC database, falling back to all Desktop `.kdbx` files |
 | `backup-restore-personal-data.sh` | Backs up/restores selected home directories through the separate `personal-data/` root |
-| `backup-restore-plank.sh` | Dumps/restores Plank dock settings via dconf |
+| `backup-restore-plank.sh` | Dumps/restores Plank dock settings, including icon order, via dconf. The icons and themes are in `backup-restore-configs_paths.sh` |
 | `backup-restore-trackpoint_touchpad_sensitivity.sh` | Dumps/restores touchpad, TrackPoint, and mouse peripheral settings via dconf |
 | `backup-wifi.sh` | Backs up saved WiFi network names and PSKs from NetworkManager (backup-only, not auto-restored) |
 

@@ -36,6 +36,8 @@ software_configs=(
     "$HOME/.config/radiotray-ng"                   # Radiotray-ng config
     "$HOME/.config/puddletag"                      # Puddletag config
     "$HOME/.config/pluma"                          # Pluma text editor config
+    "$HOME/.config/plank"                          # Plank dock icons (settings: backup-restore-plank.sh)
+    "$HOME/.local/share/plank"                     # Hand-installed Plank themes
     "$HOME/.config/pianobar"                       # Pianobar config
     "$HOME/.config/mpd"                            # MPD (Music Player Daemon) config
     "$HOME/.config/keepassxc"                      # KeePassXC config

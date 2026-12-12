@@ -147,7 +147,7 @@ install_core_packages() {
     sudo apt-get install -y ttf-mscorefonts-installer
 
     log "Installing topgrade via Cargo..."
-    cargo install topgrade
+    cargo install --locked --version 17.17.0 topgrade
     export PATH="$PATH:$HOME/.cargo/bin"
 
     log "Installing Node.js via NodeSource..."
@@ -175,8 +175,9 @@ install_flatpaks() {
         IFS=':' read -r remote app <<<"$entry"
         flatpak install -y "$remote" "$app"
     done
-    flatpak install -y flathub org.keepassxc.KeePassXC --user
-    flatpak override --user org.keepassxc.KeePassXC raw-usb
+    flatpak remote-add --user --if-not-exists flathub \
+        https://dl.flathub.org/repo/flathub.flatpakrepo
+    flatpak install --user -y flathub org.keepassxc.KeePassXC
 }
 
 run_core_modules() {

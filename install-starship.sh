@@ -37,7 +37,7 @@ install_starship() {
     echo "Installing Starship..."
     if ! command_exists starship; then
         rustup update
-        cargo install starship
+        rustup run stable cargo install --locked starship
     else
         echo "Starship is already installed."
     fi

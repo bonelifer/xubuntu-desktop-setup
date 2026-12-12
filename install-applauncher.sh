@@ -39,6 +39,8 @@ main() {
 
     local temp_dir
     temp_dir="$(mktemp -d)"
+    # Let apt's unprivileged _apt user read the .deb.
+    chmod 755 "$temp_dir"
     trap 'rm -rf "$temp_dir"' EXIT
 
     local deb_file="$temp_dir/${download_url##*/}"

@@ -21,6 +21,8 @@ deb_name="chatgpt_${arch}.deb"
 deb_url="https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/$deb_name"
 
 temp_dir="$(mktemp -d)"
+# Let apt's unprivileged _apt user read the .deb.
+chmod 755 "$temp_dir"
 trap 'rm -rf "$temp_dir"' EXIT
 
 curl -fsSL -o "$temp_dir/$deb_name" "$deb_url"

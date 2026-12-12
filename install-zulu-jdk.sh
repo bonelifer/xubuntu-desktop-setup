@@ -55,5 +55,6 @@ sudo chmod 0644 "$REPO_FILE"
 sudo apt update
 sudo apt install -y zulu25-jdk
 
-# Set Zulu as the default Java interpreter
-sudo update-alternatives --set java /usr/lib/jvm/zulu25/bin/java
+# Set Zulu as the default Java interpreter. /usr/lib/jvm/zulu25 is a symlink,
+# and update-alternatives only accepts the real path the package registered.
+sudo update-alternatives --set java "$(readlink -f /usr/lib/jvm/zulu25/bin/java)"

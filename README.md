@@ -66,6 +66,8 @@ an install-ready package list.
 
 Most application config is backed up generically via `backup-restore-configs-manager.sh`, driven by the path list in `backup-restore-configs_paths.sh` — add a new app there instead of writing a dedicated script. A handful of scripts stay standalone because they need real logic (dconf dumps, gsettings, a dynamically-resolved path, or a live command's output instead of a file) — see the header comments in `perform_backup.sh` and `perform_restore.sh` for the current list.
 
+Config and font backups never remove files you have deleted since the last backup, so a restore brings those back. Delete them from `backup/` yourself if you do not want that. Autostart entries are the exception: their backup always matches the current list.
+
 `backup-crontab.sh` and `backup-fstab.sh` are backup-only by design: restoring an old crontab or fstab over a live one risks silently reverting changes made since the backup, so those are left to manual review rather than automatic restore.
 
 ## Configuration

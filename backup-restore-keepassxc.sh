@@ -5,11 +5,10 @@
 #
 # Usage: ./backup-restore-keepassxc.sh [-b|--backup|-r|--restore]
 #
-# Dependencies: basename, cmp, cp, grep, pgrep
+# Dependencies: basename, cmp, cp, grep
 #
 # Notes:
-#   - Backup runs only while KeePassXC is running. Restore does not need it, so it works on a
-#     new install.
+#   - KeePassXC does not need to be running for backup or restore.
 #   - Restore keeps a desktop database that differs from the backup as <name>.kdbx.~N~.
 #   - It checks Flatpak, Snap, cache, and config locations for the last active database.
 #   - If no valid last active database is found, it uses all desktop .kdbx files.
@@ -50,71 +49,62 @@ restore_database() {
     log_message "Restored: $target_file"
 }
 
-case "${1:-}" in
-    -r | --restore) restoring=true ;;
-    *) restoring=false ;;
-esac
+shopt -s nullglob
+config_files=(
+    "$HOME/.var/app/org.keepassxc.KeePassXC/cache/keepassxc/keepassxc.ini"
+    "$HOME/snap/keepassxc/current/.cache/keepassxc/keepassxc.ini"
+    "$HOME/.cache/keepassxc/keepassxc.ini"
+    "$HOME/.config/keepassxc/keepassxc.ini"
+)
+last_db_path=""
 
-# Backup needs KeePassXC to be running; restore does not.
-if "$restoring" || pgrep -x "keepassxc" > /dev/null; then
-    shopt -s nullglob
-    config_files=(
-        "$HOME/.var/app/org.keepassxc.KeePassXC/cache/keepassxc/keepassxc.ini"
-        "$HOME/snap/keepassxc/current/.cache/keepassxc/keepassxc.ini"
-        "$HOME/.cache/keepassxc/keepassxc.ini"
-        "$HOME/.config/keepassxc/keepassxc.ini"
-    )
-    last_db_path=""
-
-    for config_file in "${config_files[@]}"; do
-        if [ -f "$config_file" ]; then
-            last_db_path=$(grep -m 1 '^LastActiveDatabase=' "$config_file" || true)
-            last_db_path=${last_db_path#LastActiveDatabase=}
-            if [ -n "$last_db_path" ]; then
-                log_message "KeePassXC configuration file found: $config_file"
-                break
-            fi
+for config_file in "${config_files[@]}"; do
+    if [ -f "$config_file" ]; then
+        last_db_path=$(grep -m 1 '^LastActiveDatabase=' "$config_file" || true)
+        last_db_path=${last_db_path#LastActiveDatabase=}
+        if [ -n "$last_db_path" ]; then
+            log_message "KeePassXC configuration file found: $config_file"
+            break
         fi
-    done
+    fi
+done
 
-    case "${1:-}" in
-        -b | --backup)
-            if [ -n "$last_db_path" ] && [ -f "$last_db_path" ]; then
-                database_files=("$last_db_path")
-            else
-                database_files=("$HOME/Desktop/"*.kdbx)
-            fi
-            if [ "${#database_files[@]}" -eq 0 ]; then
-                log_message "No KeePassXC databases found in: $HOME/Desktop/"
-                exit 1
-            fi
-            cp -- "${database_files[@]}" "$backup_dir/"
-            log_message "KeePassXC databases copied to: $backup_dir/"
-            ;;
-        -r | --restore)
-            if [ -n "$last_db_path" ] && [ -f "$backup_dir/$(basename "$last_db_path")" ]; then
-                database_files=("$backup_dir/$(basename "$last_db_path")")
-            else
-                database_files=("$backup_dir/"*.kdbx)
-            fi
-            if [ "${#database_files[@]}" -eq 0 ]; then
-                log_message "No KeePassXC databases found in: $backup_dir/"
-                exit 1
-            fi
-            mkdir -p "$HOME/Desktop"
-            restore_status=0
-            for database_file in "${database_files[@]}"; do
-                restore_database "$database_file" || restore_status=1
-            done
-            exit "$restore_status"
-            ;;
-        *)
-            log_message "Invalid argument. Usage: $0 [-b|--backup|-r|--restore]"
+case "${1:-}" in
+    -b | --backup)
+        if [ -n "$last_db_path" ] && [ -f "$last_db_path" ]; then
+            database_files=("$last_db_path")
+        else
+            database_files=("$HOME/Desktop/"*.kdbx)
+        fi
+        if [ "${#database_files[@]}" -eq 0 ]; then
+            log_message "No KeePassXC databases found in: $HOME/Desktop/"
             exit 1
-            ;;
-    esac
-else
-    log_message "KeePassXC is not running."
-    exit 1
-fi
-
+        fi
+        if ! cp -- "${database_files[@]}" "$backup_dir/"; then
+            log_message "Failed to copy the KeePassXC databases to: $backup_dir/"
+            exit 1
+        fi
+        log_message "KeePassXC databases copied to: $backup_dir/"
+        ;;
+    -r | --restore)
+        if [ -n "$last_db_path" ] && [ -f "$backup_dir/$(basename "$last_db_path")" ]; then
+            database_files=("$backup_dir/$(basename "$last_db_path")")
+        else
+            database_files=("$backup_dir/"*.kdbx)
+        fi
+        if [ "${#database_files[@]}" -eq 0 ]; then
+            log_message "No KeePassXC databases found in: $backup_dir/"
+            exit 1
+        fi
+        mkdir -p "$HOME/Desktop"
+        restore_status=0
+        for database_file in "${database_files[@]}"; do
+            restore_database "$database_file" || restore_status=1
+        done
+        exit "$restore_status"
+        ;;
+    *)
+        log_message "Invalid argument. Usage: $0 [-b|--backup|-r|--restore]"
+        exit 1
+        ;;
+esac

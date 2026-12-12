@@ -23,6 +23,7 @@ One-line description of every script in the repo. Descriptions are pulled from e
 | `install-apt-select-mirror.sh` | Speed-tests Launchpad's up-to-date mirrors for a country (default US) and sets the fastest as the main archive in `ubuntu.sources`; `-n/--dry-run`, `-c/--country` |
 | `install-atuin.sh` | Installs Atuin (shell history sync/search) via its official installer |
 | `install-chatgpt.sh` | Installs the ChatGPT desktop app from OpenAI's official `.deb` |
+| `install-chromium.sh` | Optional (`--with-chromium`): installs Chromium as a native `.deb` from the xtradeb PPA, allows only Chromium from that PPA, blocks Ubuntu's snap package, and removes the Chromium snap if present |
 | `install-claude-code.sh` | Installs the Claude Code CLI via Anthropic's official installer |
 | `install-claude-desktop.sh` | Installs Claude Desktop via Anthropic's official apt repo |
 | `install-communications.sh` | Installs Zoom and Discord via direct `.deb` download |

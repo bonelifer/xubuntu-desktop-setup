@@ -86,9 +86,11 @@ THIRD_PARTY_REPOS = (
      ("contrib",)),
 )
 
-# PPAs added outside packages.conf, as (script, ppa) pairs. None today:
+# PPAs added outside packages.conf, as (script, ppa) pairs.
 # install-ppas.sh adds every PPA from packages.conf.
-EXTRA_PPAS: tuple[tuple[str, str], ...] = ()
+EXTRA_PPAS: tuple[tuple[str, str], ...] = (
+    ("install-chromium.sh", "ppa:xtradeb/apps"),
+)
 
 INSTALL_LINE_RE = re.compile(r"\bapt(?:-get)?\s+install\b(.*)")
 

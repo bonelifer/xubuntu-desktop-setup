@@ -9,8 +9,8 @@
 #              Also installs Gotify Tray with pipx, since it is published
 #              only on PyPI.
 #
-# The core install uses only Ubuntu and official vendor repos; nothing
-# outside this module adds a PPA.
+# The core install uses only Ubuntu and official vendor repos. The only
+# other module that adds a PPA is the optional install-chromium.sh.
 #
 # Usage: ./install-ppas.sh
 

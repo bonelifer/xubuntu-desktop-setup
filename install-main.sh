@@ -5,7 +5,8 @@
 # Orchestrates the setup of a new Ubuntu/Xubuntu system by:
 # 0. Installing curl and rsync, which a fresh install may not have.
 # 1. Enabling universe/multiverse and the third-party vendor repos (no PPAs;
-#    those are added only by the optional --with-ppas module).
+#    those are added only by the optional --with-ppas and --with-chromium
+#    modules).
 # 2. Refreshing package lists and performing a full upgrade.
 # 3. Installing the core package set (packages.conf), PHP, DVD codecs, fonts,
 #    topgrade, and Node.js.

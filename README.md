@@ -27,6 +27,7 @@ Personal provisioning toolkit for a Xubuntu/XFCE desktop: install software, then
 | `--with-filebot-license` | `install-and-activate-filebot-license.sh` | Installs FileBot from its official apt repo and activates a license from a provided license file |
 | `--with-apt-mirror` | `install-apt-select-mirror.sh` | Speed-tests the up-to-date US mirrors from Launchpad and points `ubuntu.sources` at the fastest (`--dry-run` to only show the ranking) |
 | `--with-ppas` | `install-ppas.sh` | Adds the PPAs in `packages.conf`, installs the packages only they provide, upgrades Ubuntu packages to the newer PPA builds, and installs Gotify Tray with `pipx`. The core install uses no PPAs |
+| `--with-chromium` | `install-chromium.sh` | Installs Chromium as a native `.deb` from the unofficial xtradeb PPA instead of the Ubuntu snap; nothing else from that PPA can be installed |
 | `--with-restore` | `perform_restore.sh` | Restores user data and configs from the backup as the last step, after everything is installed. No install script restores data otherwise |
 
 ### When something fails

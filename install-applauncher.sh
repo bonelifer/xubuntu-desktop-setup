@@ -37,7 +37,7 @@ main() {
         die "No AppImageLauncher .deb for $arch in the latest release."
     fi
 
-    local temp_dir
+    # Not local: the EXIT trap runs after main returns.
     temp_dir="$(mktemp -d)"
     # Let apt's unprivileged _apt user read the .deb.
     chmod 755 "$temp_dir"

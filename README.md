@@ -37,6 +37,8 @@ A package, repository or module that fails does not stop the install. The rest c
 - If a failed step added an apt repository that breaks `apt update`, its file is renamed to `*.disabled`.
 - If a newly added package cannot be configured and blocks apt, it is removed.
 
+Each run's output is saved to `logs/install-<date>_<time>.log`, readable only by you. Old logs are not deleted automatically. Check a log before sharing it: it can contain usernames, paths and anything you typed at a visible prompt.
+
 The install stops early only for problems that would break every later step: the wrong Ubuntu release, no `sudo`, `curl` or `rsync` not installable, or an apt/dpkg state that cannot be repaired.
 
 ## Backup / restore
@@ -64,9 +66,11 @@ Most application config is backed up generically via `backup-restore-configs-man
 - `backup-restore-*.sh` — per-app backup/restore logic (standalone cases only)
 - `lib/common.sh` — shared logging/error-handling helpers
 - `lib/install-steps.sh` — runs the steps of `install-main.sh` and records failures
+- `lib/run-log.sh` — saves the output of a script run to `logs/`
 - `utilities/` — system utilities you run by hand when needed (e.g. `swap-partition.sh`); never run by `install-main.sh`
 - `contrib/` — small utility scripts (repo file listings, a 26.04 repo/package checker), not part of install/backup
 - `backup/` — generated backup output (gitignored, kept via `.gitkeep`)
+- `logs/` — logs of `install-main.sh` runs (gitignored, kept via `.gitkeep`)
 
 See [docs/scripts.md](docs/scripts.md) for a one-line description of every script in the repo.
 

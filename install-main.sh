@@ -23,6 +23,8 @@
 # release, no sudo, curl or rsync missing, or an apt/dpkg state that cannot be
 # repaired. An empty package list in packages.conf is skipped.
 #
+# The output of each run is saved to logs/install-<date>_<time>.log.
+#
 # Usage:
 #   ./install-main.sh [--with-<optional-module> ...] [--list] [-h|--help]
 #
@@ -39,6 +41,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib/common.sh" || exit 1
 # shellcheck source=lib/install-steps.sh
 source "$SCRIPT_DIR/lib/install-steps.sh" || exit 1
+# shellcheck source=lib/run-log.sh
+source "$SCRIPT_DIR/lib/run-log.sh" || exit 1
 # shellcheck source=packages.conf
 source "$SCRIPT_DIR/packages.conf" || exit 1
 
@@ -78,6 +82,9 @@ done
 require_ubuntu_2604
 require_not_root
 require_cmd sudo wget
+
+# From here on, everything printed is also saved to logs/install-<date>.log.
+record_run_log install "$SCRIPT_DIR/install-main.sh" "$@"
 
 add_apt_source() {
     # add_apt_source <list-name> <deb-line...>
@@ -307,7 +314,10 @@ main() {
     run_restore_if_requested
 
     if command -v thunar &>/dev/null && [ -n "${DISPLAY:-}" ]; then
-        thunar "$SCRIPT_DIR/notes" &
+        # Keep it open when the log recording ends and closes its terminal:
+        # ignore the hangup signal, then move it to its own session.
+        trap '' HUP
+        setsid thunar "$SCRIPT_DIR/notes" </dev/null &>/dev/null &
     fi
 
     print_failure_summary || exit 1

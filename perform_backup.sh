@@ -29,7 +29,7 @@
 # Usage: ./perform_backup.sh
 #
 # Each step is independent and best-effort: one component being unavailable
-# (e.g. KeePassXC not running) shouldn't stop the rest of the backups from
+# (e.g. no KeePassXC database found) shouldn't stop the rest of the backups from
 # running, so this intentionally does not use `set -e`.
 
 set -uo pipefail

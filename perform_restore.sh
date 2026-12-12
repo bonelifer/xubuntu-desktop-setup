@@ -23,14 +23,20 @@
 #
 # Each step is independent and best-effort: one component being unavailable
 # (e.g. no KeePassXC backup found) shouldn't stop the rest of the restore
-# from running, so this intentionally does not use `set -e`.
+# from running, so this intentionally does not use `set -e`. The exit status
+# is 1 if any step failed, so callers can report it.
 
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+status=0
+
 run_step() {
-    "$@" || echo "Warning: '$*' exited with a non-zero status." >&2
+    if ! "$@"; then
+        echo "Warning: '$*' exited with a non-zero status." >&2
+        status=1
+    fi
 }
 
 run_step bash "$SCRIPT_DIR/backup-restore-autostart.sh" --restore
@@ -42,3 +48,5 @@ run_step bash "$SCRIPT_DIR/backup-restore-plank.sh" restore
 run_step bash "$SCRIPT_DIR/backup-restore-trackpoint_touchpad_sensitivity.sh" --load
 run_step bash "$SCRIPT_DIR/backup-restore-configs-manager.sh" --restore
 run_step bash "$SCRIPT_DIR/apply-theme.sh"
+
+exit "$status"

@@ -9,6 +9,9 @@
 # its apt repo (caprine-releases.now.sh, a legacy Vercel/Zeit domain) is dead.
 # Discord was previously installed via snap; switched to the direct deb here
 # for consistency with Zoom, since Discord has no official apt repo either.
+#
+# Each app is independent: if one fails, the other is still installed, and the
+# script exits 1 at the end.
 
 set -uo pipefail
 
@@ -24,9 +27,16 @@ install_package() {
     local package_name="$1"
     local deb_file="$2"
     local download_url="$3"
-    wget -qO "$deb_file" "$download_url" || die "Failed to download $package_name from $download_url"
-    sudo apt install -y ./"$deb_file" || die "Failed to install $package_name"
-    rm "$deb_file"
+    local result=0
+    if ! wget -qO "$deb_file" "$download_url"; then
+        log_error "Failed to download $package_name from $download_url"
+        result=1
+    elif ! sudo apt install -y ./"$deb_file"; then
+        log_error "Failed to install $package_name"
+        result=1
+    fi
+    rm -f "$deb_file"
+    return "$result"
 }
 
 # The stock Discord .deb's desktop entry doesn't always pass the clicked
@@ -45,13 +55,17 @@ fix_discord_url_handler() {
     fi
 }
 
+status=0
+
 ## Install Zoom
 if ! dpkg -s zoom &>/dev/null; then
-    install_package "Zoom" "zoom.deb" "https://zoom.us/client/latest/zoom_amd64.deb"
+    install_package "Zoom" "zoom.deb" "https://zoom.us/client/latest/zoom_amd64.deb" || status=1
 fi
 
 ## Install Discord
 if ! dpkg -s discord &>/dev/null; then
-    install_package "Discord" "discord.deb" "https://discord.com/api/download?platform=linux&format=deb"
+    install_package "Discord" "discord.deb" "https://discord.com/api/download?platform=linux&format=deb" || status=1
 fi
 fix_discord_url_handler
+
+exit "$status"

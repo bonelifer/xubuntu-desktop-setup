@@ -6,9 +6,9 @@ One-line description of every script in the repo. Descriptions are pulled from e
 
 | Script | What it does |
 |--------|---------------|
-| `install-main.sh` | Orchestrates full system setup: apt repos, packages from `packages.conf`, core `install-*.sh` modules, and optional `--with-<name>` modules |
+| `install-main.sh` | Orchestrates full system setup: apt repos, packages from `packages.conf`, core `install-*.sh` modules, and optional `--with-<name>` modules. Continues after a failure and lists what failed at the end. Saves each run's output to `logs/` |
 | `perform_backup.sh` | Runs all backup steps, theme detection, and package inventory |
-| `perform_restore.sh` | Runs every restore-capable `backup-restore-*.sh` script in restore mode. Run directly, or last from `install-main.sh --with-restore` |
+| `perform_restore.sh` | Runs every restore-capable `backup-restore-*.sh` script in restore mode. Run directly, or last from `install-main.sh --with-restore`. Exits 1 if any step failed |
 
 ## Install scripts
 
@@ -88,6 +88,8 @@ One-line description of every script in the repo. Descriptions are pulled from e
 | Script | What it does |
 |--------|---------------|
 | `lib/common.sh` | Shared logging/error-handling helpers, sourced by other scripts |
+| `lib/install-steps.sh` | Step runner for `install-main.sh`: records failed steps, retries package lists one package at a time, repairs apt, and prints the failure summary |
+| `lib/run-log.sh` | Saves a script run's output to `logs/` while still showing it on screen |
 
 ## utilities/
 

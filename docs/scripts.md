@@ -61,7 +61,7 @@ One-line description of every script in the repo. Descriptions are pulled from e
 |--------|---------------|
 | `backup-crontab.sh` | Backs up user and system crontab entries (backup-only, not auto-restored) |
 | `backup-fstab.sh` | Backs up `/etc/fstab` (backup-only, not auto-restored) |
-| `backup-restore-autostart.sh` | Backs up/restores user and system autostart configurations |
+| `backup-restore-autostart.sh` | Backs up user and system autostart entries; restores only the user ones |
 | `backup-restore-cherrytree.sh` | Backs up/restores all Desktop CherryTree `.ctb` databases |
 | `backup-restore-configs-manager.sh` | Generic config backup/restore engine; also creates an APT selection list for personal review |
 | `backup-restore-configs_paths.sh` | Manifest of config file/directory paths for the generic backup/restore engine |

@@ -18,6 +18,7 @@
 # an old crontab or fstab over a live one risks silently reverting changes
 # made since the backup, so that's left to manual review instead of an
 # automatic restore.
+# backup-restore-autostart.sh likewise leaves the system autostart entries alone.
 #
 # Usage: ./perform_restore.sh
 #

@@ -29,8 +29,9 @@ curl -fsSL https://dl.winehq.org/wine-builds/winehq.key | sudo gpg --dearmor --y
 
 release="$(detect_codename)"
 
-# Add WineHQ repository
-echo "deb [signed-by=$keyring] https://dl.winehq.org/wine-builds/ubuntu/ $release main" \
+# Add WineHQ repository. It publishes no i386 packages for 26.04, and i386 is
+# enabled above, so limit the source to the native architecture.
+echo "deb [arch=$(dpkg --print-architecture) signed-by=$keyring] https://dl.winehq.org/wine-builds/ubuntu/ $release main" \
     | sudo tee /etc/apt/sources.list.d/winehq.list >/dev/null
 
 # Update package lists again

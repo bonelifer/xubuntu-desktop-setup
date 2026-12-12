@@ -2,7 +2,10 @@
 #
 # Script: backup-restore-plank.sh
 # Description: Dumps and backs up Plank dock settings to a subdirectory of
-# a backup folder (and restores them).
+# a backup folder (and restores them). The dock icons and themes are files, so
+# backup-restore-configs-manager.sh handles those.
+#
+# Plank removes a dock icon if its app is not installed when Plank starts.
 #
 
 set -uo pipefail

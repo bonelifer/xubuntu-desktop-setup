@@ -2,9 +2,9 @@
 #
 # Script: backup-restore-fonts.sh
 # Description: Backup and restore hand-installed font files (apt-installed
-# fonts don't need this -- apt reinstalls them). Mirrors the actual font
+# fonts don't need this -- apt reinstalls them). Copies the actual font
 # directories, not just a list of font names, so a restore can recover the
-# real font files on a fresh install.
+# real font files on a fresh install. Fonts you remove stay in the backup.
 #
 # Usage: ./backup-restore-fonts.sh [-b|--backup|-r|--restore]
 #
@@ -33,7 +33,7 @@ backup_fonts() {
         local dest="$backup_dir/$rel"
         if [ -d "$dir" ]; then
             mkdir -p "$dest"
-            if rsync -a --delete "$dir/" "$dest/"; then
+            if rsync -a "$dir/" "$dest/"; then
                 log "Backup created for directory: $dir"
             else
                 log_error "Failed to back up directory: $dir"

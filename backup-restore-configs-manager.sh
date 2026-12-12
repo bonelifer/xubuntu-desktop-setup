@@ -19,6 +19,15 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib/common.sh"
 
 backup_dir="$SCRIPT_DIR/backup/backup_configs"
+
+# Delete only stale SQLite side files (R = may delete) and protect everything
+# else (P). A leftover side file can corrupt the newer database next to it.
+keep_files_options=(
+    --delete
+    --filter='R *-wal' --filter='R *-shm' --filter='R *-journal'
+    --filter='P *'
+)
+
 packages_file="$SCRIPT_DIR/backup/installed_packages.txt"
 
 # shellcheck source=backup-restore-configs_paths.sh
@@ -28,6 +37,7 @@ require_cmd rsync
 
 # Backup an individual config file or directory, mirroring its path (relative
 # to $HOME) under backup_dir so restore can reverse the mapping symmetrically.
+# Files that no longer exist in $HOME are kept in the backup.
 backup_config() {
     local path="${1%/}"
     local rel="${path#"$HOME"/}"
@@ -35,7 +45,7 @@ backup_config() {
 
     if [ -d "$path" ]; then
         mkdir -p "$dest"
-        if rsync -a --delete "$path/" "$dest/"; then
+        if rsync -a "${keep_files_options[@]}" "$path/" "$dest/"; then
             log "Backup created for directory: $path"
         else
             log_error "Failed to back up directory: $path"

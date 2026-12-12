@@ -19,11 +19,23 @@ repo_name="git-credential-manager"
 
 # Function to get the latest release's .deb download URL from GitHub
 get_latest_release() {
-    local response
-    response="$(curl --silent "https://api.github.com/repos/$username/$repo_name/releases/latest")"
-    local download_url
-    download_url="$(echo "$response" | jq -r '.assets[] | select(.name | test("\\.deb$")) | .browser_download_url')"
-    echo "$download_url"
+    local architecture
+    case "$(dpkg --print-architecture)" in
+        amd64) architecture=x64 ;;
+        arm64) architecture=arm64 ;;
+        *) die "Unsupported architecture for Git Credential Manager" ;;
+    esac
+
+    curl -fsSL --max-time 30 \
+        "https://api.github.com/repos/$username/$repo_name/releases/latest" |
+        jq -er --arg prefix "gcm-linux-$architecture-" '
+            [.assets[] |
+                select(.name | startswith($prefix) and endswith(".deb")) |
+                .browser_download_url]
+            | if length == 1 then .[0]
+              else error("Expected exactly one matching Git Credential Manager package")
+              end
+        '
 }
 
 # Download the latest Git Credential Manager package from GitHub releases
@@ -39,5 +51,5 @@ sudo dpkg -i "$temp_file"
 rm "$temp_file"
 
 # Configure Git Credential Manager
-git-credential-manager-core configure
+git-credential-manager configure
 

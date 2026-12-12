@@ -21,7 +21,8 @@ RPM_FILE="$SCRIPT_DIR/files/vcron-2.3.1-1.x86_64.rpm"
 CUSTOM_VCRON="$SCRIPT_DIR/files/vcron"
 
 # Install required packages. vcron is a Tcl/Tk script that runs under wish,
-# which the tk package provides; alien does not carry over that dependency.
+# which the tk package provides. Neither the rpm nor the deb alien makes
+# from it declares that dependency, so apt cannot add it by itself.
 sudo apt install -y alien at tk
 
 # Convert RPM package to DEB using alien and install

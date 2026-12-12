@@ -5,6 +5,9 @@
 # Description: Configure Git and install GitHub Desktop on Ubuntu.
 # Reference: https://itsfoss.com/install-git-ubuntu/
 #
+# If GitHub Desktop cannot be installed, Git is still installed and configured,
+# and the script exits 1 at the end.
+#
 
 set -uo pipefail
 
@@ -35,12 +38,21 @@ else
 fi
 
 # Install git (from Ubuntu; the optional install-ppas.sh module upgrades it
-# from ppa:git-core/ppa) and GitHub Desktop
+# from ppa:git-core/ppa). Git comes first, so a problem with GitHub Desktop's
+# repository cannot prevent it.
+sudo apt install -y git || die "Failed to install Git."
+
+# Reports each command below that fails; the script continues and exits 1 at
+# the end.
+status=0
+trap 'log_error "Failed: $BASH_COMMAND"; status=1' ERR
+
+# Install GitHub Desktop
 wget -qO - https://mirror.mwt.me/shiftkey-desktop/gpgkey | gpg --dearmor | sudo tee /usr/share/keyrings/mwt-desktop.gpg > /dev/null
 sudo sh -c 'echo "deb [arch=amd64 signed-by=/usr/share/keyrings/mwt-desktop.gpg] https://mirror.mwt.me/shiftkey-desktop/deb/ any main" > /etc/apt/sources.list.d/mwt-desktop.list'
-if ! { sudo apt update && sudo apt install -y git github-desktop; }; then
-    echo "Failed to install Git or GitHub Desktop. Exiting."
-    exit 1
+if ! { sudo apt update && sudo apt install -y github-desktop; }; then
+    log_error "Failed to install GitHub Desktop."
+    status=1
 fi
 
 # Check if Git is installed
@@ -57,3 +69,4 @@ sudo git config --system core.editor nano
 git config --global core.autocrlf input
 git config --global core.excludesfile ~/bin/staging/.gitignore_global
 
+exit "$status"

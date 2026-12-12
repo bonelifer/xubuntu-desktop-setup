@@ -29,6 +29,16 @@ Personal provisioning toolkit for a Xubuntu/XFCE desktop: install software, then
 | `--with-ppas` | `install-ppas.sh` | Adds the PPAs in `packages.conf`, installs the packages only they provide, upgrades Ubuntu packages to the newer PPA builds, and installs Gotify Tray with `pipx`. The core install uses no PPAs |
 | `--with-restore` | `perform_restore.sh` | Restores user data and configs from the backup as the last step, after everything is installed. No install script restores data otherwise |
 
+### When something fails
+
+A package, repository or module that fails does not stop the install. The rest continues (including `--with-restore`), and the failures are listed at the end with exit status 1. Retry those items on their own instead of running the whole install again.
+
+- If a package list cannot be installed in one go, its packages are tried one at a time.
+- If a failed step added an apt repository that breaks `apt update`, its file is renamed to `*.disabled`.
+- If a newly added package cannot be configured and blocks apt, it is removed.
+
+The install stops early only for problems that would break every later step: the wrong Ubuntu release, no `sudo`, `curl` or `rsync` not installable, or an apt/dpkg state that cannot be repaired.
+
 ## Backup / restore
 
 ```bash
@@ -46,13 +56,14 @@ Most application config is backed up generically via `backup-restore-configs-man
 
 ## Configuration
 
-`packages.conf` is the single source of truth for what gets installed — apt packages, PPAs, snaps, flatpaks, and the core/optional module lists. Add a new package there instead of editing `install-main.sh` directly.
+`packages.conf` is the single source of truth for what gets installed — apt packages, PPAs, snaps, flatpaks, and the core/optional module lists. Add a new package there instead of editing `install-main.sh` directly. An empty list is skipped.
 
 ## Structure
 
 - `install-*.sh` — one script per app/tool, called by `install-main.sh`
 - `backup-restore-*.sh` — per-app backup/restore logic (standalone cases only)
 - `lib/common.sh` — shared logging/error-handling helpers
+- `lib/install-steps.sh` — runs the steps of `install-main.sh` and records failures
 - `utilities/` — system utilities you run by hand when needed (e.g. `swap-partition.sh`); never run by `install-main.sh`
 - `contrib/` — small utility scripts (repo file listings, a 26.04 repo/package checker), not part of install/backup
 - `backup/` — generated backup output (gitignored, kept via `.gitkeep`)

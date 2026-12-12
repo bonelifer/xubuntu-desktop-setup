@@ -10,6 +10,9 @@
 # Swap is not changed here: use utilities/swap-partition.sh, run by hand
 # with the partition named explicitly.
 #
+# The tweaks are independent: if one fails, the rest are still applied, and
+# the script exits 1 at the end.
+#
 
 set -uo pipefail
 
@@ -17,6 +20,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/common.sh
 source "$SCRIPT_DIR/lib/common.sh"
 require_ubuntu_2604
+
+# Reports each command that fails. Without `set -e` the script continues.
+status=0
+trap 'log_error "Failed: $BASH_COMMAND"; status=1' ERR
 
 # Set Nano as the default editor for crontab. update-alternatives needs the
 # path nano registered, which is /bin/nano on Ubuntu.
@@ -111,3 +118,5 @@ sudo udevadm trigger --action=change --subsystem-match=input
 
 # Configure touchpad sensitivity (adjust values as needed)
 #xinput --set-prop "SynPS/2 Synaptics TouchPad" "libinput Accel Speed" 0.5
+
+exit "$status"

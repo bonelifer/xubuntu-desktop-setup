@@ -5,10 +5,12 @@
 #
 # Usage: ./backup-restore-keepassxc.sh [-b|--backup|-r|--restore]
 #
-# Dependencies: basename, cp, grep, pgrep
+# Dependencies: basename, cmp, cp, grep, pgrep
 #
 # Notes:
-#   - This script checks if KeePassXC is running and performs backup or restore accordingly.
+#   - Backup runs only while KeePassXC is running. Restore does not need it, so it works on a
+#     new install.
+#   - Restore keeps a desktop database that differs from the backup as <name>.kdbx.~N~.
 #   - It checks Flatpak, Snap, cache, and config locations for the last active database.
 #   - If no valid last active database is found, it uses all desktop .kdbx files.
 #   - The backup directory is created within the directory where the script is located.
@@ -30,10 +32,31 @@ backup_dir="$script_dir/backup/keepassxc"
 # Create backup directory if it doesn't exist
 mkdir -p "$backup_dir"
 
-# Check if KeePassXC is running
-if pgrep -x "keepassxc" > /dev/null; then
-    log_message "KeePassXC is running."
+# Copies one database to the desktop. An existing file with other contents is
+# kept as <name>.~N~, since it may be newer than the backup.
+# Arguments: <database file>
+restore_database() {
+    local source_file="$1"
+    local target_file
+    target_file="$HOME/Desktop/$(basename "$source_file")"
+    if cmp -s -- "$source_file" "$target_file"; then
+        log_message "Already up to date: $target_file"
+        return 0
+    fi
+    if ! cp --backup=numbered -- "$source_file" "$target_file"; then
+        log_message "Failed to restore: $target_file"
+        return 1
+    fi
+    log_message "Restored: $target_file"
+}
 
+case "${1:-}" in
+    -r | --restore) restoring=true ;;
+    *) restoring=false ;;
+esac
+
+# Backup needs KeePassXC to be running; restore does not.
+if "$restoring" || pgrep -x "keepassxc" > /dev/null; then
     shopt -s nullglob
     config_files=(
         "$HOME/.var/app/org.keepassxc.KeePassXC/cache/keepassxc/keepassxc.ini"
@@ -78,8 +101,12 @@ if pgrep -x "keepassxc" > /dev/null; then
                 log_message "No KeePassXC databases found in: $backup_dir/"
                 exit 1
             fi
-            cp -- "${database_files[@]}" "$HOME/Desktop/"
-            log_message "KeePassXC databases restored to: $HOME/Desktop/"
+            mkdir -p "$HOME/Desktop"
+            restore_status=0
+            for database_file in "${database_files[@]}"; do
+                restore_database "$database_file" || restore_status=1
+            done
+            exit "$restore_status"
             ;;
         *)
             log_message "Invalid argument. Usage: $0 [-b|--backup|-r|--restore]"

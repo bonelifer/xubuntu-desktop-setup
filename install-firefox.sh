@@ -67,6 +67,7 @@ Types: deb
 URIs: https://packages.mozilla.org/apt
 Suites: mozilla
 Components: main
+Architectures: $(dpkg --print-architecture)
 Signed-By: $MOZILLA_KEY
 EOF
 

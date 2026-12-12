@@ -18,7 +18,7 @@ require_cmd curl sudo
 keyring="/usr/share/keyrings/claude-desktop-archive-keyring.asc"
 
 sudo curl -fsSLo "$keyring" https://downloads.claude.ai/claude-desktop/key.asc
-echo "deb [signed-by=$keyring] https://downloads.claude.ai/claude-desktop/apt/stable stable main" \
+echo "deb [arch=$(dpkg --print-architecture) signed-by=$keyring] https://downloads.claude.ai/claude-desktop/apt/stable stable main" \
     | sudo tee /etc/apt/sources.list.d/claude-desktop.list >/dev/null
 
 sudo apt update

@@ -62,6 +62,7 @@ See [docs/scripts.md](docs/scripts.md) for a one-line description of every scrip
 ## Acknowledgments
 
 - Code review, bug fixes, and documentation assisted by [Claude](https://www.anthropic.com/claude).
+- Ubuntu 26.04 install fixes assisted by [ChatGPT](https://chatgpt.com).
 
 ## TODO
 

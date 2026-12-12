@@ -1,9 +1,11 @@
 #!/usr/bin/bash
 #
 # Script: install-drill-search.sh
-# Description: Installs and integrates an AppImage with AppImageLauncher.
-# It assumes the AppImage file is located in a folder named "apps" within
-# the current working directory of the script.
+# Description: Installs and integrates the Drill Search AppImage with
+# AppImageLauncher, from the "apps" folder next to this script. The AppImage
+# is not part of the repo, so the step is skipped when the file is missing.
+# It is also skipped when Drill is already in ~/Applications, where
+# AppImageLauncher keeps integrated AppImages and the backup restores them.
 #
 
 set -uo pipefail
@@ -14,12 +16,18 @@ source "$SCRIPT_DIR/lib/common.sh"
 require_ubuntu_2604
 
 # Define the path to the AppImage file
-appimage_file="apps/Drill-1.0.0-GTK.AppImage"
+appimage_file="$SCRIPT_DIR/apps/Drill-1.0.0-GTK.AppImage"
 
-# Ensure the AppImage file exists
+# AppImageLauncher adds an underscore and a hash to the file name
+if compgen -G "$HOME/Applications/Drill-1.0.0-GTK*.AppImage" >/dev/null; then
+    log "Drill Search is already installed."
+    exit 0
+fi
+
+# Skip this step if there is nothing to install
 if [ ! -f "$appimage_file" ]; then
-    echo "Error: AppImage file not found at $appimage_file"
-    exit 1
+    log "AppImage file not found at $appimage_file; skipping Drill Search."
+    exit 0
 fi
 
 # Make the AppImage file executable

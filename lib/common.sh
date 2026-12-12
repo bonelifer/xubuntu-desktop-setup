@@ -61,6 +61,33 @@ detect_codename() {
     fi
 }
 
+# Installs the .deb for this architecture from a GitHub repo's latest
+# release, with its dependencies.
+# Arguments: <owner/repo>
+install_latest_github_deb() {
+    local repo="$1" arch download_url temp_dir status=0
+    arch="$(dpkg --print-architecture)"
+
+    # Release assets are named <name>_<version>_<arch>.deb.
+    download_url="$(
+        curl -fsSL --max-time 30 \
+            "https://api.github.com/repos/$repo/releases/latest" |
+            jq -r --arg suffix "_${arch}.deb" \
+                '[.assets[] | select(.name | endswith($suffix)) | .browser_download_url][0] // empty'
+    )" || die "Could not look up the latest release of $repo."
+    if [ -z "$download_url" ]; then
+        die "No .deb for $arch in the latest release of $repo."
+    fi
+
+    temp_dir="$(mktemp -d)"
+    log "Downloading ${download_url##*/}..."
+    # apt-get resolves the package's dependencies, unlike dpkg -i.
+    curl -fsSL --max-time 300 -o "$temp_dir/${download_url##*/}" "$download_url" &&
+        sudo apt-get install -y "$temp_dir/${download_url##*/}" || status=$?
+    rm -rf -- "$temp_dir"
+    return "$status"
+}
+
 print_usage_and_exit() {
     local usage="$1"
     log "Usage: $usage"

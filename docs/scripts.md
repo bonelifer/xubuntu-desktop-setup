@@ -95,6 +95,7 @@ Run by hand when needed; never run by `install-main.sh`.
 
 | Script | What it does |
 |--------|---------------|
+| `utilities/set-wifi-ip.sh` | Sets the static address `192.168.1.80` on the active Wi-Fi connection (`-s`) or returns it to DHCP (`-d`). Refuses if the address is in use or the network is not `192.168.1.0/24`, and restores the previous settings if the router cannot be reached |
 | `utilities/swap-partition.sh` | Sets up a swap partition you name (`DEVICE`): formats it if needed, adds it to `/etc/fstab` by UUID, turns it on. Optional `-r` removes `/swap.img`, `-s N` sets `vm.swappiness` persistently; `-n` dry run. Refuses non-partitions and mounted devices, and asks before erasing a filesystem |
 
 ## contrib/

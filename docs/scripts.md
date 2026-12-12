@@ -44,6 +44,7 @@ One-line description of every script in the repo. Descriptions are pulled from e
 | `install-vboxmanage-nopasswd.sh` | Grants passwordless sudo for `/usr/bin/vboxmanage` |
 | `install-vcron.sh` | Installs Zeit CRONTAB (vcron) |
 | `install-virtual-machines.sh` | Installs and configures virtualization tools (QEMU, etc.) |
+| `install-webapp-manager.sh` | Installs Web App Manager from Linux Mint's apt repo, pinned so that nothing else from that repo can be installed |
 | `install-webmin.sh` | Installs Webmin via its official installer script |
 | `install-winehq.sh` | Installs WineHQ and Winetricks |
 | `install-zulu-jdk.sh` | Installs Zulu JDK (current LTS) on Ubuntu |

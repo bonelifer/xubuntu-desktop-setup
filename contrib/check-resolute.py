@@ -84,6 +84,8 @@ THIRD_PARTY_REPOS = (
     ("install-webmin.sh: webmin",
      "https://download.webmin.com/download/newkey/repository", "stable",
      ("contrib",)),
+    ("install-webapp-manager.sh: linuxmint",
+     "http://packages.linuxmint.com", "adrien", ("main",)),
 )
 
 # PPAs added outside packages.conf, as (script, ppa) pairs.

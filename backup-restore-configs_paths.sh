@@ -41,6 +41,7 @@ software_configs=(
     "$HOME/.config/pianobar"                       # Pianobar config
     "$HOME/.config/mpd"                            # MPD (Music Player Daemon) config
     "$HOME/.config/keepassxc"                      # KeePassXC config
+    "$HOME/.var/app/org.keepassxc.KeePassXC/config" # KeePassXC Flatpak config (not in FLATPAK_PACKAGES)
     "$HOME/.config/GitHub Desktop"                 # GitHub Desktop config
     "$HOME/.github-activity-checker"               # GitHub activity checker data
     "$HOME/.github-org-checker"                    # GitHub organization checker data

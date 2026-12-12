@@ -10,7 +10,7 @@
 # Notes:
 #   - KeePassXC does not need to be running for backup or restore.
 #   - Restore keeps a desktop database that differs from the backup as <name>.kdbx.~N~.
-#   - It checks Flatpak, Snap, cache, and config locations for the last active database.
+#   - It checks Flatpak, Snap, state, cache, and config locations for the last active database.
 #   - If no valid last active database is found, it uses all desktop .kdbx files.
 #   - The backup directory is created within the directory where the script is located.
 #   - Ensure that the required dependencies are installed and accessible in your environment.
@@ -51,6 +51,10 @@ restore_database() {
 
 shopt -s nullglob
 config_files=(
+    # KeePassXC 2.8 and later
+    "$HOME/.var/app/org.keepassxc.KeePassXC/.local/state/keepassxc/keepassxc.ini"
+    "$HOME/.local/state/keepassxc/keepassxc.ini"
+    # Earlier versions
     "$HOME/.var/app/org.keepassxc.KeePassXC/cache/keepassxc/keepassxc.ini"
     "$HOME/snap/keepassxc/current/.cache/keepassxc/keepassxc.ini"
     "$HOME/.cache/keepassxc/keepassxc.ini"

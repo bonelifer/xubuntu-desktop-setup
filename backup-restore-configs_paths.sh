@@ -16,6 +16,32 @@
 # shellcheck source=packages.conf
 source "$SCRIPT_DIR/packages.conf"
 
+# Cache folders inside the paths below (rsync patterns), skipped by backup and
+# restore. Apps rebuild them. List exact names only: some folders called
+# "cache" are not disposable. LibreOffice keeps installed extensions in one,
+# and websites keep their own data in others.
+cache_folders=(
+    # Chromium-based apps (Claude, Discord, GitHub Desktop, Deezer, ...)
+    "Cache/"
+    "Code Cache/"
+    "DawnCache/"
+    "DawnGraphiteCache/"
+    "DawnWebGPUCache/"
+    "GPUCache/"
+    "GPUPersistentCache/"
+    "GrShaderCache/"
+    "ShaderCache/"
+    "component_crx_cache/"
+    "discord_asset_cache/"
+    "extensions_crx_cache/"
+
+    # Firefox: caches of old website data it has set aside
+    "storage/archives/**/cache/"
+
+    # Python
+    "__pycache__/"
+)
+
 software_configs=(
     "$HOME/.config/atuin"                          # Atuin shell history config (incl. sync encryption key)
     "$HOME/.local/share/atuin"                     # Atuin shell history database

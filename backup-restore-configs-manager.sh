@@ -33,6 +33,8 @@ packages_file="$SCRIPT_DIR/backup/installed_packages.txt"
 # shellcheck source=backup-restore-configs_paths.sh
 source "$SCRIPT_DIR/backup-restore-configs_paths.sh"
 
+skip_cache_options=("${cache_folders[@]/#/--exclude=}")
+
 require_cmd rsync
 
 # Backup an individual config file or directory, mirroring its path (relative
@@ -45,7 +47,7 @@ backup_config() {
 
     if [ -d "$path" ]; then
         mkdir -p "$dest"
-        if rsync -a "${keep_files_options[@]}" "$path/" "$dest/"; then
+        if rsync -a "${skip_cache_options[@]}" "${keep_files_options[@]}" "$path/" "$dest/"; then
             log "Backup created for directory: $path"
         else
             log_error "Failed to back up directory: $path"
@@ -69,7 +71,7 @@ restore_config() {
 
     if [ -d "$src" ]; then
         mkdir -p "$path"
-        if rsync -a "$src/" "$path/"; then
+        if rsync -a "${skip_cache_options[@]}" "$src/" "$path/"; then
             log "Restored directory: $path"
         else
             log_error "Failed to restore directory: $path"

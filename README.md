@@ -68,6 +68,8 @@ Most application config is backed up generically via `backup-restore-configs-man
 
 Config and font backups never remove files you have deleted since the last backup, so a restore brings those back. Delete them from `backup/` yourself if you do not want that. Autostart entries are the exception: their backup always matches the current list.
 
+Cache folders that apps rebuild are skipped in both directions. The list is `cache_folders` in `backup-restore-configs_paths.sh`.
+
 `backup-crontab.sh` and `backup-fstab.sh` are backup-only by design: restoring an old crontab or fstab over a live one risks silently reverting changes made since the backup, so those are left to manual review rather than automatic restore.
 
 ## Configuration

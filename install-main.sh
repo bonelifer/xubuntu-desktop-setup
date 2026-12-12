@@ -221,12 +221,6 @@ run_restore_if_requested() {
     done
 }
 
-install_grub_customizer() {
-    log "Installing GRUB Customizer..."
-    sudo apt update
-    sudo apt install -y grub-customizer
-}
-
 main() {
     install_prerequisites
     enable_base_repos
@@ -236,7 +230,6 @@ main() {
     install_flatpaks
     run_core_modules
     run_optional_modules
-    install_grub_customizer
     run_restore_if_requested
 
     if command -v thunar &>/dev/null && [ -n "${DISPLAY:-}" ]; then

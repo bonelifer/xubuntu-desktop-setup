@@ -43,7 +43,9 @@ HTTP_RETRIES = 3
 USER_AGENT = "xubuntu-desktop-setup-checker"
 
 # Arrays in packages.conf that hold apt package names.
-APT_ARRAYS = ("APT_PACKAGES", "PPA_PACKAGES", "PHP_PACKAGES")
+APT_ARRAYS = (
+    "APT_PACKAGES", "PPA_PACKAGES", "PHP_PACKAGES", "DEV_PACKAGES",
+)
 
 # Packages installed from outside packages.conf by install-main.sh itself.
 MAIN_EXTRA_PACKAGES = (

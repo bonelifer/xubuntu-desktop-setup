@@ -138,6 +138,9 @@ install_core_packages() {
     sudo apt install -y "${PHP_PACKAGES[@]}"
     sudo systemctl restart php8.5-fpm.service
 
+    log "Installing development tools..."
+    sudo apt install -y "${DEV_PACKAGES[@]}"
+
     log "Installing DVD integration..."
     sudo apt install -y libdvd-pkg libdvdread8t64
     sudo dpkg-reconfigure libdvd-pkg

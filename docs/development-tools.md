@@ -33,6 +33,7 @@ The lists in `packages.conf` and the `install-*.sh` scripts decide what is actua
 | Tool | Used for | Installed by |
 |------|----------|--------------|
 | Git | Version control | `install-git.sh`, which also sets the name and email |
+| GitHub CLI (`gh`) | Pull requests, issues and the GitHub API; run `gh auth login` once to sign in | `DEV_PACKAGES` |
 | GitHub Desktop | Git and GitHub with a window | `install-git.sh` |
 | Git Credential Manager | Signing in to Git hosts | `install-git-credential-manager.sh` |
 | git-crypt | Encrypting files in a repo | `DEV_PACKAGES` |
@@ -97,9 +98,3 @@ The lists in `packages.conf` and the `install-*.sh` scripts decide what is actua
 | curl, wget | Downloads and API requests | `APT_PACKAGES` |
 | FileZilla, PuTTY, EasySSH | File transfer and SSH connections | `APT_PACKAGES`; EasySSH is in `FLATPAK_PACKAGES` |
 | Ubuntu Make | Installing other development tools | `SNAP_CLASSIC_PACKAGES` |
-
-## Not installed by the scripts
-
-| Tool | Used for | How to get it |
-|------|----------|---------------|
-| GitHub CLI (`gh`) | Pull requests, issues and the GitHub API | `sudo apt install gh`, then `gh auth login` |

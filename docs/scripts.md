@@ -39,6 +39,7 @@ One-line description of every script in the repo. Descriptions are pulled from e
 | `install-trashy.sh` | Builds and installs the trashy project (safe `rm` replacement) |
 | `install-tweaks.sh` | Installs ThinkPad system tweaks (nano as editor, xfce4-screensaver lock off, Apport removal, TLP with 75%–80% battery charge thresholds, hourly fstrim, touchpad off with an external mouse, TrackPoint off via a udev rule). Swap is left to `utilities/swap-partition.sh` |
 | `install-usb-audio-select.sh` | Automatically selects USB sound devices (third-party script, © Stephen Ostermiller) |
+| `install-us-locale.sh` | Makes US English (`en_US.UTF-8`) the default and only locale: purges the language packs that add others, rebuilds the locales, and checks the result; `-n/--dry-run` |
 | `install-vboxmanage-nopasswd.sh` | Grants passwordless sudo for `/usr/bin/vboxmanage` |
 | `install-vcron.sh` | Installs Zeit CRONTAB (vcron) |
 | `install-virtual-machines.sh` | Installs and configures virtualization tools (QEMU, etc.) |

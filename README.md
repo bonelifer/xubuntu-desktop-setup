@@ -13,6 +13,8 @@ Personal provisioning toolkit for a Xubuntu/XFCE desktop: install software, then
 ./install-main.sh                      # core modules only
 ./install-main.sh --with-webmin        # core + one optional module
 ./install-main.sh --with-webmin --with-mergerfs
+./install-main.sh --list               # choose optional modules from a menu, run only those
+./install-main.sh --only chromium,webmin  # run only these optional modules
 ```
 
 `install-main.sh` is a thin orchestrator — it installs apt packages/snaps/flatpaks from `packages.conf`, then runs each core `install-*.sh` module. Optional modules (hardware-specific, security-sensitive, or dependent on external files) only run when explicitly requested:
@@ -29,6 +31,15 @@ Personal provisioning toolkit for a Xubuntu/XFCE desktop: install software, then
 | `--with-ppas` | `install-ppas.sh` | Adds the PPAs in `packages.conf`, installs the packages only they provide, upgrades Ubuntu packages to the newer PPA builds, and installs Gotify Tray with `pipx`. The core install uses no PPAs |
 | `--with-chromium` | `install-chromium.sh` | Installs Chromium as a native `.deb` from the unofficial xtradeb PPA instead of the Ubuntu snap; nothing else from that PPA can be installed |
 | `--with-restore` | `perform_restore.sh` | Restores user data and configs from the backup as the last step, after everything is installed. No install script restores data otherwise |
+
+### Optional modules on their own
+
+`-l`/`--list` and `-o`/`--only` run the chosen optional modules and skip the rest of the install: no system upgrade, core packages, snaps, flatpaks or core modules. `--list` shows a menu to tick them in, then asks for confirmation. `--only` takes the names from the table above without `--with-`, separated by commas.
+
+- They run in a fixed order, whatever order you pick them in: the download mirror first, the passwordless `sudo` options last.
+- `ppas` still upgrades the whole system, because that is how it moves packages to their PPA builds.
+- `restore` is not offered, because it restores every backed-up setting at once. Run `./perform_restore.sh` for that.
+- Neither can be combined with `--with-<name>`, which adds to a full install.
 
 ### When something fails
 

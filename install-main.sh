@@ -14,6 +14,7 @@
 # 5. Running each core install-*.sh module (packages.conf: CORE_MODULES).
 # 6. Optionally running hardware-specific/security-sensitive modules when
 #    explicitly requested with --with-<name> (packages.conf: OPTIONAL_MODULES).
+#    --list and --only run just the chosen ones and skip every other step.
 # 7. With --with-restore only, restoring user data (perform_restore.sh) as
 #    the very last step, after everything is installed. No other install
 #    script restores user data.
@@ -27,11 +28,13 @@
 # The output of each run is saved to logs/install-<date>_<time>.log.
 #
 # Usage:
-#   ./install-main.sh [--with-<optional-module> ...] [--list] [-h|--help]
+#   ./install-main.sh [--with-<optional-module> ...]  full install
+#   ./install-main.sh -l|--list                       choose from a menu
+#   ./install-main.sh -o|--only <name>[,<name>...]    run only these
+#   ./install-main.sh -h|--help
 #
-# Run --list to see available optional modules.
-#
-# Exit: 0 if everything succeeded, 1 if anything failed, 130 if interrupted.
+# Exit: 0 if everything succeeded or the menu was cancelled, 1 if anything
+# failed, 130 if interrupted.
 
 # No `set -e`: lib/install-steps.sh checks each step and continues after a
 # failure.
@@ -49,43 +52,159 @@ source "$SCRIPT_DIR/packages.conf" || exit 1
 
 usage() {
     cat <<EOF
-Usage: $(basename "$0") [--with-<optional-module> ...] [--list] [-h|--help]
+Usage: $(basename "$0") [--with-<optional-module> ...]
+       $(basename "$0") -l|--list
+       $(basename "$0") -o|--only <name>[,<name>...]
+       $(basename "$0") -h|--help
+
+With no options, runs the full install without any optional module.
+
+  --with-<name>       Full install plus this optional module. Repeatable.
+  -l, --list          Choose optional modules from a menu and run only those.
+                      Prints this text if not run in a terminal.
+  -o, --only <names>  Run only these optional modules, separated by commas.
+  -h, --help          Show this help.
 
 Optional modules (skipped unless requested):
 $(for key in "${!OPTIONAL_MODULES[@]}"; do echo "  --with-$key  (${OPTIONAL_MODULES[$key]})"; done | sort)
+
+Names for --only, in the order they run:
+$(for entry in "${OPTIONAL_MENU[@]}"; do printf '  %-20s %s\n' "${entry%%|*}" "${entry#*|}"; done)
 EOF
 }
 
+# Sets only_modules from a comma-separated list of OPTIONAL_MENU names, in
+# menu order and without duplicates. Stops on an unknown name.
+# Arguments: <names>
+parse_only_modules() {
+    local -a names
+    local -A wanted=()
+    local name entry
+    IFS=',' read -r -a names <<<"$1"
+    for name in "${names[@]}"; do
+        name="${name//[[:space:]]/}"
+        [ -n "$name" ] && wanted[$name]=1
+    done
+    [ "${#wanted[@]}" -gt 0 ] || die "--only needs at least one name (see --help)"
+    if [ -n "${wanted[restore]+set}" ]; then
+        die "restore cannot be used with --only; run ./perform_restore.sh instead."
+    fi
+
+    only_modules=()
+    for entry in "${OPTIONAL_MENU[@]}"; do
+        name="${entry%%|*}"
+        if [ -n "${wanted[$name]+set}" ]; then
+            only_modules+=("$name")
+            unset "wanted[$name]"
+        fi
+    done
+    if [ "${#wanted[@]}" -gt 0 ]; then
+        die "Unknown optional module: ${!wanted[*]} (see --help)"
+    fi
+}
+
+# Lets the user tick optional modules in a menu, then asks for confirmation.
+# Sets only_modules. Exits without changing anything if cancelled.
+choose_modules() {
+    local -a items=()
+    local entry name choice confirmation
+    command -v whiptail &>/dev/null ||
+        die "The menu needs whiptail (sudo apt install whiptail). Or use --only (see --help)."
+    for entry in "${OPTIONAL_MENU[@]}"; do
+        items+=("${entry%%|*}" "${entry#*|}" OFF)
+    done
+
+    # whiptail draws on stdout and prints the choice on stderr, so swap them.
+    choice="$(whiptail --title "Optional installs" --separate-output \
+        --checklist "Only what you tick is installed.\nSpace: tick   Tab: buttons   Enter: continue" \
+        19 76 "${#OPTIONAL_MENU[@]}" "${items[@]}" 3>&1 1>&2 2>&3)"
+    case "$?" in
+        0) ;;
+        1) choice="" ;;
+        *)
+            # Esc gives the same status as an error, which leaves a message.
+            [ -z "$choice" ] || die "The menu could not be shown: $choice"
+            ;;
+    esac
+    if [ -z "$choice" ]; then
+        log "Nothing selected; nothing was changed."
+        exit 0
+    fi
+    parse_only_modules "${choice//$'\n'/,}"
+
+    log "These will run, in this order:"
+    for entry in "${OPTIONAL_MENU[@]}"; do
+        for name in "${only_modules[@]}"; do
+            [ "$name" = "${entry%%|*}" ] && printf '  %-20s %s\n' "$name" "${entry#*|}"
+        done
+    done
+    read -r -p "Continue? [y/N] " confirmation
+    if [[ ! "$confirmation" =~ ^[Yy]([Ee][Ss])?$ ]]; then
+        log "Cancelled; nothing was changed."
+        exit 0
+    fi
+}
+
 with_modules=()
-for arg in "$@"; do
-    case "$arg" in
+only_modules=()
+show_menu=false
+run_args=("$@")
+while [ "$#" -gt 0 ]; do
+    case "$1" in
         -h|--help)
             usage
             exit 0
             ;;
-        --list)
-            usage
-            exit 0
+        -l|--list)
+            show_menu=true
+            ;;
+        -o|--only)
+            [ "$#" -ge 2 ] || die "$1 needs at least one name (see --help)"
+            parse_only_modules "$2"
+            shift
+            ;;
+        --only=*)
+            parse_only_modules "${1#--only=}"
             ;;
         --with-*)
-            key="${arg#--with-}"
+            key="${1#--with-}"
             if [ -z "${OPTIONAL_MODULES[$key]+set}" ]; then
-                die "Unknown optional module: $key (see --list)"
+                die "Unknown optional module: $key (see --help)"
             fi
             with_modules+=("$key")
             ;;
         *)
-            die "Unknown argument: $arg (see --help)"
+            die "Unknown argument: $1 (see --help)"
             ;;
     esac
+    shift
 done
+
+if $show_menu && [ "${#only_modules[@]}" -gt 0 ]; then
+    die "Use either --list or --only, not both."
+fi
+if [ "${#with_modules[@]}" -gt 0 ] &&
+    { $show_menu || [ "${#only_modules[@]}" -gt 0 ]; }; then
+    die "--with-<name> adds to a full install, so it cannot be combined with --list or --only."
+fi
+if $show_menu && { [ ! -t 0 ] || [ ! -t 1 ]; }; then
+    usage
+    exit 0
+fi
 
 require_ubuntu_2604
 require_not_root
 require_cmd sudo wget
 
+if $show_menu; then
+    choose_modules
+    # The logged run below starts this script again; pass it the choice, so
+    # the menu is not shown twice.
+    run_args=(--only "$(IFS=','; printf '%s' "${only_modules[*]}")")
+fi
+
 # From here on, everything printed is also saved to logs/install-<date>.log.
-record_run_log install "$SCRIPT_DIR/install-main.sh" "$@"
+record_run_log install "$SCRIPT_DIR/install-main.sh" "${run_args[@]}"
 
 add_apt_source() {
     # add_apt_source <list-name> <deb-line...>
@@ -273,9 +392,11 @@ run_core_modules() {
     done
 }
 
+# Runs the given optional modules.
+# Arguments: [names from OPTIONAL_MODULES...]
 run_optional_modules() {
     local key
-    for key in "${with_modules[@]}"; do
+    for key in "$@"; do
         # restore runs last, in run_restore_if_requested.
         [ "$key" = "restore" ] && continue
         local module="${OPTIONAL_MODULES[$key]}"
@@ -300,9 +421,28 @@ run_restore_if_requested() {
     done
 }
 
+# Runs only the modules chosen with --list or --only.
+run_only_modules() {
+    if ! command -v curl &>/dev/null; then
+        # Several modules download with curl, which a fresh install may lack.
+        log "Installing curl..."
+        run_step "apt package list update" sudo apt-get update
+        sudo apt-get install -y curl ||
+            stop_install "Could not install curl, which the optional modules need."
+    fi
+    run_optional_modules "${only_modules[@]}"
+    print_failure_summary || exit 1
+    log "The selected optional modules are done."
+}
+
 main() {
     sudo true || die "This script needs sudo access."
     init_install_steps
+
+    if [ "${#only_modules[@]}" -gt 0 ]; then
+        run_only_modules
+        return
+    fi
 
     install_prerequisites
     run_step "universe/multiverse components" enable_base_repos
@@ -311,7 +451,7 @@ main() {
     install_snaps
     install_flatpaks
     run_core_modules
-    run_optional_modules
+    run_optional_modules "${with_modules[@]}"
     run_restore_if_requested
 
     if command -v thunar &>/dev/null && [ -n "${DISPLAY:-}" ]; then

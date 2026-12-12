@@ -6,7 +6,7 @@ One-line description of every script in the repo. Descriptions are pulled from e
 
 | Script | What it does |
 |--------|---------------|
-| `install-main.sh` | Orchestrates full system setup: apt repos, packages from `packages.conf`, core `install-*.sh` modules, and optional `--with-<name>` modules. Continues after a failure and lists what failed at the end. Saves each run's output to `logs/` |
+| `install-main.sh` | Orchestrates full system setup: apt repos, packages from `packages.conf`, core `install-*.sh` modules, and optional `--with-<name>` modules. `--list` (menu) and `--only <names>` run just the chosen optional modules. Continues after a failure and lists what failed at the end. Saves each run's output to `logs/` |
 | `perform_backup.sh` | Runs all backup steps, theme detection, and package inventory |
 | `perform_restore.sh` | Runs every restore-capable `backup-restore-*.sh` script in restore mode. Run directly, or last from `install-main.sh --with-restore`. Exits 1 if any step failed |
 

@@ -4,7 +4,7 @@
 # Description: This script updates the user-dirs.dirs file to configure default directories for user data in the XDG user directory specification.
 #
 # Notes:
-#   - Before running the script, ensure that you review and remove the specified code block.
+#   - Asks for confirmation before changing anything.
 #   - After execution, log out and log back in or restart your desktop environment for changes to take effect.
 #
 
@@ -26,12 +26,6 @@ USER_DIRS_FILE="$HOME/.config/user-dirs.dirs"
 # Backup existing user-dirs.dirs file
 backup_file="$SCRIPT_DIR/user-dirs.dirs.bak"
 cp "$USER_DIRS_FILE" "$backup_file" 2>/dev/null || { echo "Error: Failed to create backup file. Exiting."; exit 1; }
-
-
-# Check if the script has been modified
-grep -q '# REMOVE_THIS_CODE_BLOCK_START' "$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")" && \
-echo "ERROR: Please remove the code block marked with comments (between '# REMOVE_THIS_CODE_BLOCK_START' and '# REMOVE_THIS_CODE_BLOCK_END') before running the script." && \
-exit 1
 
 # Hardcoded paths for default XDG user directories
 DESKTOP_DIR="$HOME/Desktop"
@@ -61,14 +55,6 @@ if [[ ! $confirmation =~ ^[Yy]$ ]]; then
     echo "Script execution aborted."
     exit 1
 fi
-
-# User must remove the following code block before running the script
-: '
-# REMOVE_THIS_CODE_BLOCK_START
-echo "ERROR: The specified code block has not been removed. Please review the script and remove the code block marked with comments (between '# REMOVE_THIS_CODE_BLOCK_START' and '# REMOVE_THIS_CODE_BLOCK_END') before executing."
-exit 1
-# REMOVE_THIS_CODE_BLOCK_END
-'
 
 # Set (or update) the XDG user directory paths.
 set_xdg_dir "XDG_DESKTOP_DIR" "$DESKTOP_DIR"

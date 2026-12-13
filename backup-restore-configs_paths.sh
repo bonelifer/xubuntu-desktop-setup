@@ -134,7 +134,7 @@ software_configs=(
     "$HOME/.config/Kid3"                           # Kid3 tag editor config
     "$HOME/.config/kritarc"                        # Krita config
     "$HOME/.config/mc"                             # Midnight Commander config
-    "$HOME/.config/MusicBrainz/Picard.conf"        # MusicBrainz Picard config
+    "$HOME/.config/MusicBrainz"                    # MusicBrainz Picard config
     "$HOME/.putty"                                 # PuTTY config
     "$HOME/.config/sqlitebrowser"                  # DB Browser for SQLite config
     "$HOME/.VeraCrypt"                             # VeraCrypt config (older versions)

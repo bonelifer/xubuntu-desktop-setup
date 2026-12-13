@@ -3,9 +3,10 @@
 # Script: install-tweaks.sh
 # Description: Installs system tweaks for a ThinkPad laptop running
 # Xubuntu 26.04 -- sets nano as the default editor, opens Markdown files in
-# Ghostwriter, disables the xfce4-screensaver lock, removes Apport, installs
-# and configures TLP, runs fstrim hourly, disables touchpads while an
-# external mouse is connected, and disables the TrackPoint.
+# Ghostwriter, prepares ConTeXt for PDF export, disables the
+# xfce4-screensaver lock, removes Apport, installs and configures TLP, runs
+# fstrim hourly, disables touchpads while an external mouse is connected,
+# and disables the TrackPoint.
 #
 # Swap is not changed here: use utilities/swap-partition.sh, run by hand
 # with the partition named explicitly.
@@ -34,6 +35,12 @@ sudo update-alternatives --set editor /bin/nano
 if [ -f /usr/share/applications/org.kde.ghostwriter.desktop ] \
     && command -v xdg-mime >/dev/null 2>&1; then
     xdg-mime default org.kde.ghostwriter.desktop text/markdown text/x-markdown
+fi
+
+# Build ConTeXt's file index for this user. Without it, Ghostwriter's
+# "PDF (ConTeXt)" export fails with "unknown script 'mtx-context.lua'".
+if command -v mtxrun >/dev/null 2>&1; then
+    mtxrun --generate >/dev/null
 fi
 
 # Disable the screen lock. Xubuntu uses xfce4-screensaver, not GNOME's.

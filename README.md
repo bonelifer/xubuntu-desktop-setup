@@ -70,6 +70,8 @@ Config and font backups never remove files you have deleted since the last backu
 
 Cache folders that apps rebuild are skipped in both directions. The list is `cache_folders` in `backup-restore-configs_paths.sh`.
 
+Google Drive needs a new sign-in after a restore, because its credentials are not backed up. With `--with-ppas` installed, create the `~/Google` folder, then run `google-drive-ocamlfuse -label GDrive -id <client-id> -secret <client-secret>` once. See its [authorization page](https://github.com/astrada/google-drive-ocamlfuse/wiki/Authorization) for how to get those.
+
 `backup-crontab.sh` and `backup-fstab.sh` are backup-only by design: restoring an old crontab or fstab over a live one risks silently reverting changes made since the backup, so those are left to manual review rather than automatic restore.
 
 ## Configuration

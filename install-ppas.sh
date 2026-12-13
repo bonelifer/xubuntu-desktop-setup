@@ -5,7 +5,7 @@
 #              listed in packages.conf (PPAS), installs the packages that
 #              only those PPAs provide (PPA_PACKAGES), then upgrades, so
 #              packages already installed from Ubuntu move to the newer
-#              PPA builds (LibreOffice, Git, CherryTree, Kid3, Picard).
+#              PPA builds (CherryTree, Kid3, Picard).
 #              Also installs Gotify Tray with pipx, since it is published
 #              only on PyPI.
 #

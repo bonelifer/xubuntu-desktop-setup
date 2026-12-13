@@ -37,8 +37,7 @@ else
     sed -i "s|^GIT_USER_EMAIL=.*|GIT_USER_EMAIL=\"$GIT_USER_EMAIL\"|" "$GIT_CONF"
 fi
 
-# Install git (from Ubuntu; the optional install-ppas.sh module upgrades it
-# from ppa:git-core/ppa). Git comes first, so a problem with GitHub Desktop's
+# Install git from Ubuntu. Git comes first, so a problem with GitHub Desktop's
 # repository cannot prevent it.
 sudo apt install -y git || die "Failed to install Git."
 

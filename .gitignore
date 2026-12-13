@@ -33,3 +33,7 @@ notes/git cheatsheet/
 contrib/filelist.txt
 contrib/other-file-list.txt
 contrib/output.txt
+
+# PPAs no longer used, kept for reference. Overrides a global gitignore that
+# excludes *.bak files.
+!contrib/unused-ppas.conf.bak

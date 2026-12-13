@@ -2,10 +2,10 @@
 #
 # Script: install-tweaks.sh
 # Description: Installs system tweaks for a ThinkPad laptop running
-# Xubuntu 26.04 -- sets nano as the default editor, disables the
-# xfce4-screensaver lock, removes Apport, installs and configures TLP,
-# runs fstrim hourly, disables touchpads while an external mouse is
-# connected, and disables the TrackPoint.
+# Xubuntu 26.04 -- sets nano as the default editor, opens Markdown files in
+# Ghostwriter, disables the xfce4-screensaver lock, removes Apport, installs
+# and configures TLP, runs fstrim hourly, disables touchpads while an
+# external mouse is connected, and disables the TrackPoint.
 #
 # Swap is not changed here: use utilities/swap-partition.sh, run by hand
 # with the partition named explicitly.
@@ -28,6 +28,13 @@ trap 'log_error "Failed: $BASH_COMMAND"; status=1' ERR
 # Set Nano as the default editor for crontab. update-alternatives needs the
 # path nano registered, which is /bin/nano on Ubuntu.
 sudo update-alternatives --set editor /bin/nano
+
+# Open Markdown files in Ghostwriter. Zettlr is also installed and would
+# otherwise become the default.
+if [ -f /usr/share/applications/org.kde.ghostwriter.desktop ] \
+    && command -v xdg-mime >/dev/null 2>&1; then
+    xdg-mime default org.kde.ghostwriter.desktop text/markdown text/x-markdown
+fi
 
 # Disable the screen lock. Xubuntu uses xfce4-screensaver, not GNOME's.
 if command -v xfconf-query >/dev/null 2>&1; then

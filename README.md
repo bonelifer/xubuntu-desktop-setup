@@ -86,7 +86,7 @@ Google Drive needs a new sign-in after a restore, because its credentials are no
 - `lib/install-steps.sh` — runs the steps of `install-main.sh` and records failures
 - `lib/run-log.sh` — saves the output of a script run to `logs/`
 - `utilities/` — system utilities you run by hand when needed (e.g. `swap-partition.sh`); never run by `install-main.sh`
-- `contrib/` — small utility scripts (repo file listings, a 26.04 repo/package checker), not part of install/backup
+- `contrib/` — small utility scripts (repo file listings, a 26.04 repo/package checker, PPAs no longer used), not part of install/backup
 - `backup/` — generated backup output (gitignored, kept via `.gitkeep`)
 - `logs/` — logs of `install-main.sh` runs (gitignored, kept via `.gitkeep`)
 

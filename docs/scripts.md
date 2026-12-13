@@ -111,3 +111,4 @@ Run by hand when needed; never run by `install-main.sh`.
 | `contrib/filelist.sh` | Lists repo-root directories and backup/restore-named files |
 | `contrib/other-file-list.sh` | Lists repo-root directories and non-backup/restore-named files |
 | `contrib/output.sh` | Lists repo-root directories and files, unfiltered |
+| `contrib/unused-ppas.conf.bak` | PPAs removed from `packages.conf`, kept for reference; no script reads it |

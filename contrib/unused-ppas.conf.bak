@@ -1,0 +1,14 @@
+# unused-ppas.conf.bak
+# PPAs removed from packages.conf, kept for reference. No script reads this
+# file. To use one again, move its lines back into the matching arrays in
+# packages.conf, then run contrib/check-resolute.py check.
+
+PPAS=(
+  ppa:danielrichter2007/grub-customizer
+  ppa:git-core/ppa
+  ppa:libreoffice/ppa
+)
+
+PPA_PACKAGES=(
+  grub-customizer
+)

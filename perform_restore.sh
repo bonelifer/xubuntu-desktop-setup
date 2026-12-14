@@ -43,6 +43,7 @@ run_step() {
 run_step bash "$SCRIPT_DIR/backup-restore-autostart.sh" --restore
 run_step bash "$SCRIPT_DIR/backup-restore-cherrytree.sh" --restore
 run_step bash "$SCRIPT_DIR/backup-restore-fonts.sh" --restore
+run_step bash "$SCRIPT_DIR/backup-restore-homelab.sh" --restore
 run_step bash "$SCRIPT_DIR/backup-restore-keepassxc.sh" --restore
 run_step bash "$SCRIPT_DIR/backup-restore-personal-data.sh" --restore
 run_step bash "$SCRIPT_DIR/backup-restore-plank.sh" restore

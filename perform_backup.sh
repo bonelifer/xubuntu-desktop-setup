@@ -16,6 +16,7 @@
 #   - backup-fstab.sh: system file under /etc, not $HOME; backup only, not
 #     auto-restored (see its own header for why)
 #   - backup-restore-fonts.sh: mirrors hand-installed font directories
+#   - backup-restore-homelab.sh: saves live container databases with sqlite3
 #   - backup-restore-keepassxc.sh: resolves a dynamic DB path at runtime
 #   - backup-restore-personal-data.sh: copies selected home directories to a
 #     separate personal-data backup root
@@ -45,6 +46,7 @@ run_step bash "$SCRIPT_DIR/backup-restore-cherrytree.sh" --backup
 run_step bash "$SCRIPT_DIR/backup-crontab.sh" --backup
 run_step bash "$SCRIPT_DIR/backup-fstab.sh" --backup
 run_step bash "$SCRIPT_DIR/backup-restore-fonts.sh" --backup
+run_step bash "$SCRIPT_DIR/backup-restore-homelab.sh" --backup
 run_step bash "$SCRIPT_DIR/backup-wifi.sh" --backup
 run_step bash "$SCRIPT_DIR/backup-restore-keepassxc.sh" --backup
 run_step bash "$SCRIPT_DIR/backup-restore-personal-data.sh" --backup

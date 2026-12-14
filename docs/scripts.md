@@ -28,7 +28,7 @@ One-line description of every script in the repo. Descriptions are pulled from e
 | `install-claude-desktop.sh` | Installs Claude Desktop via Anthropic's official apt repo |
 | `install-communications.sh` | Installs Zoom and Discord via direct `.deb` download |
 | `install-dev-tools.sh` | Installs the npm and pipx development tools: Codex CLI, Playwright with Chromium, and the marm-memory MCP server |
-| `install-docker.sh` | Installs Docker CE from Docker's apt repo |
+| `install-docker.sh` | Installs Docker CE from Docker's apt repo, plus a NetworkManager script that starts containers whose address was not up yet at boot |
 | `install-drill-search.sh` | Installs and integrates the Drill Search AppImage with AppImageLauncher |
 | `install-firefox.sh` | Switches Firefox from the Ubuntu snap to Mozilla's official apt package |
 | `install-git-credential-manager.sh` | Installs Git Credential Manager on Linux |

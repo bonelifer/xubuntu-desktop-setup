@@ -66,6 +66,7 @@ One-line description of every script in the repo. Descriptions are pulled from e
 | `backup-restore-configs-manager.sh` | Generic config backup/restore engine; also creates an APT selection list for personal review |
 | `backup-restore-configs_paths.sh` | Manifest of config file/directory paths for the generic backup/restore engine |
 | `backup-restore-fonts.sh` | Backs up/restores hand-installed font files |
+| `backup-restore-homelab.sh` | Backs up/restores `~/homelab` (Docker Compose projects and data), saving live SQLite databases safely. Restore stops if its containers are running |
 | `backup-restore-keepassxc.sh` | Backs up/restores the last active KeePassXC database, falling back to all Desktop `.kdbx` files |
 | `backup-restore-personal-data.sh` | Backs up/restores selected home directories through the separate `personal-data/` root |
 | `backup-restore-plank.sh` | Dumps/restores Plank dock settings, including icon order, via dconf. The icons and themes are in `backup-restore-configs_paths.sh` |

@@ -47,6 +47,17 @@ sudo usermod -aG docker "$USER"
 sudo systemctl enable docker.service
 sudo systemctl enable containerd.service
 
+# Docker tries each container once at boot. If Wi-Fi connects later, containers
+# published on this machine's LAN address fail and are not tried again. This
+# NetworkManager script starts them when the network connects. It belongs in
+# no-wait.d, with a link in dispatcher.d, so it never delays other scripts.
+dispatcher_dir="/etc/NetworkManager/dispatcher.d"
+sudo install -d -m 0755 "$dispatcher_dir/no-wait.d"
+sudo install -o root -g root -m 0755 "$SCRIPT_DIR/files/docker-missing-address.sh" \
+    "$dispatcher_dir/no-wait.d/90-docker-missing-address"
+sudo ln -sfn no-wait.d/90-docker-missing-address \
+    "$dispatcher_dir/90-docker-missing-address"
+
 log "Docker installed. The 'docker' group membership won't take effect in this" \
     "shell until you log out and back in (or run 'newgrp docker')."
 log "Verify with: docker run hello-world"
